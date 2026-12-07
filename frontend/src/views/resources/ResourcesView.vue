@@ -7,6 +7,7 @@
 -->
 
 <script setup lang="ts">
+import ManagementAction from '@/components/management/ManagementAction.vue'
 import { ref, computed, onMounted, watch } from 'vue'
 import type { Ref } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
@@ -225,6 +226,10 @@ onMounted(() => {
       />
       <ResourcesFiltersBar />
 
+      <div class="mb-4 flex flex-wrap gap-2 px-4 sm:px-6 lg:px-8">
+        <ManagementAction :cluster="cluster" action="partitionSave" />
+        <ManagementAction :cluster="cluster" action="partitionDelete" />
+      </div>
       <ErrorAlert v-if="unable"
         >Unable to retrieve nodes from cluster
         <span class="font-medium">{{ cluster }}</span></ErrorAlert

@@ -7,6 +7,7 @@
 -->
 
 <script setup lang="ts">
+import ManagementAction from '@/components/management/ManagementAction.vue'
 import { watch } from 'vue'
 import ClusterMainLayout from '@/components/ClusterMainLayout.vue'
 import { useClusterDataPoller } from '@/composables/DataPoller'
@@ -109,6 +110,7 @@ watch(
           QOS defined on cluster
         </p>
       </div>
+      <ManagementAction :cluster="cluster" action="qosCreate" @saved="setCluster(cluster)" />
     </div>
     <ErrorAlert v-if="unable"
       >Unable to retrieve qos from cluster
@@ -239,6 +241,28 @@ watch(
                     class="text-slurmweb hover:text-slurmweb-dark hover:dark:text-slurmweb-light font-bold"
                     >View jobs</RouterLink
                   >
+                  <div class="mt-2 flex flex-wrap justify-end gap-2">
+                    <ManagementAction
+                      :cluster="cluster"
+                      action="qosEdit"
+                      @saved="setCluster(cluster)"
+                      :initial="{
+                        name: qos.name,
+                        priority: qos.priority.number,
+                        description: qos.description ?? '',
+                        ...(qos.limits.max.wall_clock.per.job.set &&
+                        !qos.limits.max.wall_clock.per.job.infinite
+                          ? { max_wall_minutes: qos.limits.max.wall_clock.per.job.number }
+                          : {})
+                      }"
+                    />
+                    <ManagementAction
+                      :cluster="cluster"
+                      action="qosDelete"
+                      :target="qos.name"
+                      @saved="setCluster(cluster)"
+                    />
+                  </div>
                 </td>
               </tr>
             </tbody>

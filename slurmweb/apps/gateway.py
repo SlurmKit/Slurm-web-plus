@@ -170,6 +170,22 @@ class SlurmwebAppGateway(SlurmwebWebApp, RFLTokenizedWebApp):
         SlurmwebAppRoute("/api/agents/<cluster>/nodes", views.nodes),
         SlurmwebAppRoute("/api/agents/<cluster>/node/<name>", views.node),
         SlurmwebAppRoute("/api/agents/<cluster>/partitions", views.partitions),
+        SlurmwebAppRoute(
+            "/api/agents/<cluster>/management/<operation>",
+            views.management,
+            methods=["POST"],
+        ),
+        SlurmwebAppRoute(
+            "/api/agents/<cluster>/management-operations", views.management_operations
+        ),
+        SlurmwebAppRoute(
+            "/api/agents/<cluster>/management-request",
+            views.management_request,
+            methods=["POST"],
+        ),
+        SlurmwebAppRoute(
+            "/api/agents/<cluster>/scheduler-settings", views.scheduler_settings
+        ),
         SlurmwebAppRoute("/api/agents/<cluster>/qos", views.qos),
         SlurmwebAppRoute("/api/agents/<cluster>/reservations", views.reservations),
         SlurmwebAppRoute("/api/agents/<cluster>/accounts", views.accounts),

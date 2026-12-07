@@ -7,6 +7,7 @@
 -->
 
 <script setup lang="ts">
+import ManagementAction from '@/components/management/ManagementAction.vue'
 import { computed, watch } from 'vue'
 import { RouterLink, useRouter } from 'vue-router'
 import ClusterMainLayout from '@/components/ClusterMainLayout.vue'
@@ -168,6 +169,8 @@ function timeLimits(association: SlurmAssociation) {
           </p>
         </div>
         <div class="ml-auto flex flex-col items-end gap-4">
+          <ManagementAction :cluster="cluster" action="userSave" :initial="{ name: user }" />
+          <ManagementAction :cluster="cluster" action="userDelete" :target="user" />
           <div class="hidden text-right sm:block">
             <div class="text-4xl font-semibold text-gray-900 dark:text-gray-100">
               {{ associatedAccounts.size }}

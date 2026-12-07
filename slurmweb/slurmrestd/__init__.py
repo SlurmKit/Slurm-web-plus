@@ -198,6 +198,13 @@ class Slurmrestd:
                 error["description"],
                 error["source"],
             )
+        if not response.ok:
+            raise SlurmrestdInternalError(
+                response.reason,
+                response.status_code,
+                f"Slurm REST returned HTTP/{response.status_code}",
+                query,
+            )
         if "warnings" not in result:
             logger.error(
                 "Unable to extract warnings from slurmrestd response to %s, "
@@ -254,6 +261,62 @@ class Slurmrestd:
         return self._execute_request(
             component, self.api_version, endpoint, method=method, json=json
         )
+
+    def scheduler_settings(self):
+        raw = self._request("slurm", "conf", "slurm_conf")
+        return {
+            key: raw[key]
+            for key in (
+                "PriorityType",
+                "PriorityWeightQOS",
+                "PriorityWeightAge",
+                "PriorityMaxAge",
+                "PreemptMode",
+            )
+            if key in raw
+        }
+
+    def management_openapi(self):
+        try:
+            response = self.session.get(
+                f"{self.prefix}/openapi/v3",
+                headers=self.auth.headers(),
+                timeout=15,
+                allow_redirects=False,
+            )
+        except requests.exceptions.RequestException as err:
+            raise SlurmrestConnectionError(str(err)) from err
+        self._validate_response(response, False)
+        spec = response.json()
+        if (
+            not response.ok
+            or not isinstance(spec, dict)
+            or not isinstance(spec.get("paths"), dict)
+        ):
+            raise SlurmrestdInvalidResponseError("Unable to read Slurm OpenAPI paths")
+        return spec
+
+    def management_advanced(self, component, version, endpoint, method, params, body):
+        try:
+            response = self.session.request(
+                method,
+                f"{self.prefix}/{component}/v{version}/{endpoint}",
+                headers=self.auth.headers(),
+                params=params,
+                json=body,
+                timeout=30,
+                allow_redirects=False,
+            )
+        except requests.exceptions.RequestException as err:
+            raise SlurmrestConnectionError(str(err)) from err
+        try:
+            data = response.json()
+        except ValueError:
+            data = response.text
+        return {"status": response.status_code, "data": data}
+
+    def manage(self, action, endpoint, body, target):
+        return self._write(action.component, endpoint, action.method, json=body)
 
     def job_cancel(self, job_id: int) -> t.Dict[str, t.Any]:
         """Cancel job (equivalent to scancel). Raise SlurmrestdInternalError when
@@ -847,6 +910,19 @@ class SlurmrestdFilteredCached(SlurmrestdFiltered):
             super().job,
             job_id,
         )
+
+    def manage(self, action, endpoint, body, target):
+        result = super().manage(action, endpoint, body, target)
+        if self.cache.enabled and action.invalidate:
+            self.service.delete(CacheKey(action.invalidate))
+            if target and action.invalidate == "nodes":
+                self.service.delete(CacheKey(f"node-{target}", "individual-node"))
+            if target and action.invalidate == "jobs":
+                self.service.delete(CacheKey(f"job-{target}", "individual-job"))
+            if action.invalidate == "accounts":
+                self.service.delete(CacheKey("associations"))
+                self.service.delete(CacheKey("accounts-coordinators"))
+        return result
 
     def _invalidate_job(self, job_id: int) -> None:
         """Remove job and jobs list from cache after a job modification, so that

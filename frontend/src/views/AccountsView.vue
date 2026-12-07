@@ -7,6 +7,7 @@
 -->
 
 <script setup lang="ts">
+import ManagementAction from '@/components/management/ManagementAction.vue'
 import { computed, ref, watch } from 'vue'
 import ClusterMainLayout from '@/components/ClusterMainLayout.vue'
 import { useClusterDataPoller } from '@/composables/DataPoller'
@@ -163,6 +164,10 @@ watch(
     <div class="mx-auto flex items-center justify-between">
       <div class="px-4 py-16 sm:px-6 lg:px-8">
         <h1 class="text-3xl font-bold tracking-tight text-gray-900 dark:text-gray-100">Accounts</h1>
+        <div class="mt-3">
+          <ManagementAction :cluster="cluster" action="accountCreate" />
+          <ManagementAction :cluster="cluster" action="userSave" />
+        </div>
         <p class="mt-4 max-w-xl text-sm font-light text-gray-600 dark:text-gray-300">
           Accounts defined on cluster
         </p>

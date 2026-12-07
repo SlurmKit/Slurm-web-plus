@@ -7,6 +7,8 @@
 -->
 
 <script setup lang="ts">
+import SchedulerSettings from '@/components/management/SchedulerSettings.vue'
+import AdvancedOperations from '@/components/management/AdvancedOperations.vue'
 import { ref, computed, watch } from 'vue'
 import { useClusterDataPoller } from '@/composables/DataPoller'
 import type { SlurmDiagStatistics } from '@/composables/gateway/slurm/types'
@@ -87,6 +89,8 @@ watch(
           >. Counters are reset every day at midnight UTC.
         </p>
       </div>
+      <SchedulerSettings :key="cluster" :cluster="cluster" class="mb-6" />
+      <AdvancedOperations :key="cluster" :cluster="cluster" class="mb-6" />
       <ErrorAlert v-if="unable"
         >Unable to retrieve scheduling statistics from cluster
         <span class="font-medium">{{ cluster }}</span></ErrorAlert

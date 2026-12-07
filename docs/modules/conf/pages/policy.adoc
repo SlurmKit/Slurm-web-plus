@@ -215,3 +215,41 @@ This policy grants job control permissions with three different scopes:
 This table describes the list of actions that can be assigned to roles:
 
 include::partial$policy-actions.adoc[]
+
+== Cluster management
+
+Management buttons are available on the Jobs, Resources, QOS, Reservations,
+Accounts and Scheduling pages. The agent checks the corresponding action for
+both the button and direct requests. Management is opt-in.
+
+Grant only the actions needed by the role. For example, add this line to the
+existing `[roles]` section of your site policy and define the new role:
+
+[source,ini]
+----
+[roles]
+cluster-admin=@slurm-admins
+
+[cluster-admin]
+actions=qos-view,qos-manage,nodes-view,nodes-manage,jobs-view,jobs-manage,jobs-submit,partitions-view,partitions-manage,accounts-view,accounts-manage,associations-view,users-manage,reservations-view,reservations-manage,diag-view,scheduler-manage
+----
+
+Keep existing role memberships and actions when extending the site policy. The
+Slurm-web login for `jobs-submit` must match the user's Slurm account identity
+on the cluster. The agent sets the job owner from that authenticated login.
+
+To connect to a remote Slurm REST service, configure `uri`, `auth=jwt`,
+`jwt_mode=static`, `jwt_user` and `jwt_token` in the agent's `[slurmrestd]`
+section. Use a Slurm JWT that can perform the required operations. The token
+stays on the agent and is separate from the user's Slurm-web login. Replace an
+expired token in the agent configuration and restart the agent to load it.
+
+On the Scheduling page, _Reload Slurm configuration_ reloads configuration
+already deployed to the Slurm controller. Global scheduler weights are managed
+through `slurm.conf`.
+
+The optional `slurm-api-manage` action enables _Advanced Slurm operations_ on
+the Scheduling page. It uses the configured agent credential to run operations
+advertised by the cluster's OpenAPI document. Only grant it to administrators
+trusted with that credential's Slurm permissions. It is independent of the
+individual management actions.
