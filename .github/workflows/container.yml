@@ -25,6 +25,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: ${{ github.sha }}
           fetch-depth: 0
 
       - name: Validate release version
@@ -45,10 +46,21 @@ jobs:
           )
           [[ "$GITHUB_REF_NAME" =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]
           test "$GITHUB_REF_NAME" = "v$version"
-          test "$(git cat-file -t "$GITHUB_REF")" = tag
-          revision=$(git rev-parse "$GITHUB_REF^{commit}")
-          test "$revision" = "$(git rev-parse HEAD)"
-          git merge-base --is-ancestor "$revision" "refs/remotes/origin/$DEFAULT_BRANCH"
+          tag_ref="refs/release-tags/$GITHUB_REF_NAME"
+          git fetch --no-tags origin "$GITHUB_REF:$tag_ref"
+          if [ "$(git cat-file -t "$tag_ref")" != tag ]; then
+            echo "$GITHUB_REF_NAME must be an annotated tag." >&2
+            exit 1
+          fi
+          revision=$(git rev-parse "$tag_ref^{commit}")
+          if [ "$revision" != "$(git rev-parse HEAD)" ]; then
+            echo "$GITHUB_REF_NAME does not point to the checked-out commit." >&2
+            exit 1
+          fi
+          if ! git merge-base --is-ancestor "$revision" "refs/remotes/origin/$DEFAULT_BRANCH"; then
+            echo "$revision is outside the history of $DEFAULT_BRANCH." >&2
+            exit 1
+          fi
           if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
             echo "Release $GITHUB_REF_NAME already exists." >&2
             exit 1
