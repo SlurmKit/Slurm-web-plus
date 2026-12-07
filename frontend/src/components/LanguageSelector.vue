@@ -5,10 +5,10 @@ import { languages, locale, t } from '@/locales'
 
 <template>
   <label class="inline-flex items-center gap-2 text-sm text-gray-700 dark:text-gray-200">
-    <span>{{ t('Language') }}</span>
+    <span class="language-label">{{ t('Language') }}</span>
     <select
       v-model="locale"
-      class="rounded-md border-gray-300 py-1 text-sm dark:border-gray-600 dark:bg-gray-800"
+      class="rounded-full border-[var(--ui-outline)] bg-[var(--ui-card)] py-1 text-sm text-[var(--ui-on-surface)]"
     >
       <option v-for="(name, code) in languages" :key="code" :value="code" :lang="code">
         {{ name }}

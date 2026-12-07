@@ -333,5 +333,11 @@
   "Selected jobs": "所选作业",
   "Slurm could not requeue: {jobs}": "以下作业未能重新排队：{jobs}",
   "Select job {id}": "选择作业 {id}",
-  "Select between 1 and 100 jobs": "请选择 1 到 100 个作业"
+  "Select between 1 and 100 jobs": "请选择 1 到 100 个作业",
+  "Appearance": "外观",
+  "Follow system": "跟随系统",
+  "Light mode": "浅色模式",
+  "Dark mode": "深色模式",
+  "Main navigation": "主导航",
+  "Suggestions": "候选项"
 }

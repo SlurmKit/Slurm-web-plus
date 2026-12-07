@@ -8,6 +8,7 @@
 
 <script setup lang="ts">
 import { t } from '@/locales'
+import AppearanceSelector from '@/components/AppearanceSelector.vue'
 import SettingsTabs from '@/components/settings/SettingsTabs.vue'
 import SettingsHeader from '@/components/settings/SettingsHeader.vue'
 import { useRuntimeStore } from '@/stores/runtime'
@@ -27,6 +28,10 @@ const runtimeStore = useRuntimeStore()
       <dl
         class="mt-6 divide-y divide-gray-100 border-t border-gray-200 text-sm/6 dark:divide-gray-700 dark:border-gray-700"
       >
+        <div class="flex items-center justify-between gap-3 py-5">
+          <dt>{{ t('Appearance') }}</dt>
+          <dd><AppearanceSelector /></dd>
+        </div>
         <div class="py-6 sm:flex">
           <dt class="font-medium text-gray-900 sm:w-72 sm:flex-none sm:pr-6 dark:text-gray-100">
             {{ t('Show node names on cluster diagram') }}

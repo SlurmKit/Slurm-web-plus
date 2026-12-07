@@ -49,34 +49,35 @@ onMounted(() => {
 
 <template>
   <MainMenu :entry="menuEntry" v-model="sidebarOpen" />
-  <div class="lg:pl-72">
-    <div
-      class="sticky top-0 z-40 flex h-16 shrink-0 items-center gap-x-4 border-b border-gray-200 bg-white shadow-xs sm:gap-x-6 lg:px-4 dark:border-gray-700 dark:bg-gray-900"
-    >
+  <div class="workspace-content">
+    <div class="cluster-toolbar">
       <button
         type="button"
-        class="-m-2.5 p-2.5 text-gray-700 lg:hidden dark:text-gray-300"
+        class="material-icon-button mobile-nav-trigger"
         @click="sidebarOpen = true"
       >
         <span class="sr-only">{{ t('Open sidebar') }}</span>
         <Bars3Icon class="h-6 w-6" aria-hidden="true" />
       </button>
 
-      <!-- Separator -->
-      <div class="h-6 w-px bg-gray-900/10 lg:hidden" aria-hidden="true" />
-
-      <div class="flex flex-1 gap-x-4 self-stretch lg:gap-x-6">
-        <div class="relative mt-1 flex flex-1 items-center">
+      <div class="flex min-w-0 flex-1 gap-x-2 self-stretch sm:gap-x-4">
+        <div class="relative flex min-w-0 flex-1 items-center">
           <ClustersPopOver :cluster="cluster" />
-          <span v-for="breadcrumbPart in breadcrumb" :key="breadcrumbPart.title" class="flex">
-            <ChevronRightIcon class="h-5 w-10 shrink-0 text-gray-400" aria-hidden="true" />
+          <span
+            v-for="breadcrumbPart in breadcrumb"
+            :key="breadcrumbPart.title"
+            class="flex min-w-0 items-center"
+          >
+            <ChevronRightIcon class="h-4 w-5 shrink-0 text-gray-400" aria-hidden="true" />
             <router-link
               v-if="breadcrumbPart.routeName"
               :to="{ name: breadcrumbPart.routeName }"
-              class="text-black dark:text-gray-200"
+              class="truncate text-[var(--ui-on-surface)]"
               >{{ t(breadcrumbPart.title) }}</router-link
             >
-            <span v-else class="text-black dark:text-gray-200">{{ t(breadcrumbPart.title) }}</span>
+            <span v-else class="truncate text-[var(--ui-on-surface)]">{{
+              t(breadcrumbPart.title)
+            }}</span>
           </span>
         </div>
         <div class="flex items-center gap-x-4 lg:gap-x-6">
@@ -86,7 +87,8 @@ onMounted(() => {
               v-if="runtimeStore.getAllowedClusters().length > 1"
               @click="navigate"
               role="link"
-              class="p-2.5 text-gray-400 hover:text-gray-500 lg:-m-2.5 dark:text-gray-400 hover:dark:text-gray-200"
+              :aria-label="t('Select a cluster')"
+              class="material-icon-button"
             >
               <ServerStackIcon class="h-6 w-6" />
             </button>
@@ -115,7 +117,8 @@ onMounted(() => {
             <button
               @click="navigate"
               role="link"
-              class="p-2.5 text-gray-400 hover:text-gray-500 lg:-m-2.5 dark:text-gray-400 hover:dark:text-gray-200"
+              :aria-label="t('Sign out')"
+              class="material-icon-button"
             >
               <ArrowRightStartOnRectangleIcon class="h-6 w-6" />
             </button>
@@ -124,7 +127,7 @@ onMounted(() => {
       </div>
     </div>
 
-    <main class="py-10">
+    <main class="workspace-main" tabindex="-1">
       <div class="px-4 sm:px-6 lg:px-8">
         <div v-if="clusterNotFound">{{ t('Cluster not found') }}</div>
         <div v-else class="home">

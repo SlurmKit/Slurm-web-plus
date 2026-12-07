@@ -6,6 +6,7 @@
  * SPDX-License-Identifier: MIT
  */
 
+import { isDark } from '@/composables/Appearance'
 import { useRESTAPI } from '@/composables/RESTAPI'
 import type { AxiosResponse } from 'axios'
 import { useRuntimeConfiguration } from '@/plugins/runtimeConfiguration'
@@ -334,7 +335,7 @@ export function useGatewayAPI() {
 
   /* Return RacksDB racks colors drawing parameters adapted to color scheme. */
   function racksColors(): Record<string, string> {
-    if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+    if (isDark.value) {
       return { frame: '#555555', pane: '#505050' }
     }
     return {}

@@ -23,10 +23,10 @@ const runtimeStore = useRuntimeStore()
   <template v-if="runtimeStore.getAllowedClusters().length > 1">
     <Popover class="relative">
       <PopoverButton
-        class="hover:bg-slurmweb-light hover:dark:bg-slurmweb-dark/30 inline-flex items-center gap-x-1 rounded-sm p-3 leading-6 font-bold text-transparent hover:text-gray-900 focus:outline-hidden hover:dark:text-gray-200"
+        class="hover:bg-slurmweb-light hover:dark:bg-slurmweb-dark/30 inline-flex items-center gap-x-1 rounded-sm p-3 leading-6 font-bold text-[var(--ui-muted)] hover:text-gray-900 focus:outline-hidden hover:dark:text-gray-200"
       >
         <ChevronDownIcon class="h-5 w-5" aria-hidden="true" />
-        <span class="text-gray-700 dark:text-gray-400">{{ cluster }}</span>
+        <span class="text-[var(--ui-on-surface)]">{{ cluster }}</span>
       </PopoverButton>
 
       <transition
@@ -100,7 +100,7 @@ const runtimeStore = useRuntimeStore()
   </template>
   <span
     v-else
-    class="inline-flex items-center gap-x-1 rounded-sm p-3 leading-6 font-bold text-gray-700"
+    class="inline-flex items-center gap-x-1 rounded-sm p-3 leading-6 font-bold text-[var(--ui-on-surface)]"
   >
     {{ cluster }}
   </span>

@@ -77,13 +77,15 @@ async function submitLogin() {
 
 <template>
   <main>
-    <section class="bg-slurmweb-light dark:bg-gray-900">
-      <div class="mx-auto flex h-screen flex-col items-center justify-center px-6 py-4 lg:py-0">
+    <section class="bg-[var(--ui-surface)]">
+      <div
+        class="mx-auto flex min-h-[calc(100dvh-var(--ui-toolbar-size))] flex-col items-center justify-center px-6 py-4 lg:py-0"
+      >
         <InfoAlert v-if="authStore.returnUrl !== null" class="mb-4">
           {{ t('Please log in to access the requested page.') }}
         </InfoAlert>
         <div
-          class="w-full rounded-lg bg-white shadow-sm sm:max-w-md md:mt-0 xl:p-0 dark:border dark:border-gray-700 dark:bg-gray-800"
+          class="w-full rounded-3xl border border-[var(--ui-outline)] bg-[var(--ui-card)] shadow-sm sm:max-w-md md:mt-0 xl:p-0 dark:border dark:border-gray-700 dark:bg-gray-800"
         >
           <div class="space-y-4 p-6 sm:p-8 md:space-y-6">
             <img :src="logoLogin" :alt="logoAlt" class="m-auto mb-8 block dark:hidden" />

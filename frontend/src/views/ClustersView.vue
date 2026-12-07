@@ -117,7 +117,7 @@ onMounted(() => {
       </button>
     </RouterLink>
     <section
-      class="bg-slurmweb-light flex h-screen items-center justify-center gap-y-6 dark:bg-gray-900"
+      class="flex min-h-[calc(100dvh-var(--ui-toolbar-size))] items-center justify-center gap-y-6 bg-[var(--ui-surface)] dark:bg-gray-900"
     >
       <div v-if="unable" class="w-full lg:w-[60%]">
         <ErrorAlert :show-errors-link="false">

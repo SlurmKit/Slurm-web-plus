@@ -19,7 +19,7 @@ const DEFAULT_LOGOS = {
 const DEFAULT_LOGO_ALT = 'Slurm-web'
 
 /** Must match `--color-slurmweb` in `style.css`. */
-const DEFAULT_BRAND_MAIN_RGB = { r: 117, g: 154, b: 184 }
+const DEFAULT_BRAND_MAIN_RGB = { r: 40, g: 104, b: 199 }
 
 function resolveAssetPath(path: string): string {
   const basePath = (import.meta.env.BASE_URL ?? '/').replace(/\/+$/, '')

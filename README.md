@@ -81,7 +81,9 @@ workflow publishes images for `linux/amd64`.
 ### Languages and Slurm management
 
 Use the language selector to switch between English and Simplified Chinese.
-Slurm-web remembers the selection in the browser. Resource names and text
+Slurm-web remembers the selection in the browser. The appearance control offers
+light, dark and system modes. Management forms suggest matching partitions,
+QoS, accounts, users and nodes as you type. Resource names and text
 returned by Slurm REST are shown as provided by the cluster.
 
 Manage jobs, nodes, partitions, QoS, reservations, accounts and users from their

@@ -6,7 +6,8 @@
  * SPDX-License-Identifier: MIT
  */
 
-import { watch, onMounted } from 'vue'
+import { isDark } from '@/composables/Appearance'
+import { watch, onMounted, onUnmounted } from 'vue'
 import type { Ref } from 'vue'
 import { useClusterDataPoller } from '@/composables/DataPoller'
 import type { ClusterDataPoller } from '@/composables/DataPoller'
@@ -40,11 +41,6 @@ export function useLiveHistogram<MetricKeyType extends string>(
     range
   )
   let chart: Chart | null
-
-  /* Detect dark mode to set darker grid and axis colors */
-  if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
-    Chart.defaults.borderColor = '#333333'
-  }
 
   /* Update charts datasets when metrics values change. */
   watch(
@@ -178,7 +174,9 @@ export function useLiveHistogram<MetricKeyType extends string>(
     }
   }
 
-  const genericOptions: ChartOptions = {
+  const genericOptions = (): ChartOptions => ({
+    color: isDark.value ? '#b1bdd2' : '#4b586e',
+    borderColor: isDark.value ? '#424f65' : '#c9d3e2',
     responsive: true,
     maintainAspectRatio: false,
     scales: {
@@ -200,7 +198,14 @@ export function useLiveHistogram<MetricKeyType extends string>(
         }
       }
     }
-  }
+  })
+  watch(isDark, () => {
+    if (!chart) return
+    chart.options = genericOptions()
+    chart.update('none')
+  })
+  onUnmounted(() => chart?.destroy())
+
   function setCluster(newCluster: string) {
     if (chart) chart.data.datasets = []
     metrics.setCluster(newCluster)
@@ -225,7 +230,7 @@ export function useLiveHistogram<MetricKeyType extends string>(
       chart = new Chart(chartCanvas.value, {
         type: 'bar',
         data: { datasets: [] },
-        options: genericOptions
+        options: genericOptions()
       })
     }
   })

@@ -25,7 +25,7 @@ describe('useBranding', () => {
     expect(branding.logoLoginDark.value).toBe('/logo/slurm-web_logo_dark.png')
     expect(branding.logoHorizontal.value).toBe('/logo/slurm-web_horizontal.png')
     expect(branding.logoHorizontalDark.value).toBe('/logo/slurm-web_horizontal_dark.png')
-    expect(branding.brandMainRgb.value).toEqual({ r: 117, g: 154, b: 184 })
+    expect(branding.brandMainRgb.value).toEqual({ r: 40, g: 104, b: 199 })
   })
 
   test('logoAlt returns configured alt text', () => {

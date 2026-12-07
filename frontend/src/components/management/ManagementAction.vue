@@ -6,6 +6,7 @@ import { computed, ref, watch } from 'vue'
 import { Dialog, DialogPanel, DialogTitle } from '@headlessui/vue'
 import { useGatewayAPI } from '@/composables/GatewayAPI'
 import { useRuntimeStore } from '@/stores/runtime'
+import SuggestedInput from './SuggestedInput.vue'
 import { actions, type Action, type ActionKey, type Field } from './actions'
 
 const props = defineProps<{
@@ -26,8 +27,68 @@ const busy = ref(false)
 const error = ref('')
 const standard = computed(() => definition.value.fields?.filter((field) => !field.advanced) || [])
 const advanced = computed(() => definition.value.fields?.filter((field) => field.advanced) || [])
-const inputClass =
-  'mt-1 block w-full rounded-md border-gray-300 dark:border-gray-600 dark:bg-gray-800 dark:text-white'
+const inputClass = 'material-input'
+const suggestions = ref<Record<string, string[]>>({})
+const sources: Record<string, () => Promise<string[]>> = {
+  partition: async () => (await gateway.partitions(props.cluster)).map((item) => item.name),
+  qos: async () => (await gateway.qos(props.cluster)).map((item) => item.name),
+  account: async () => {
+    try {
+      return (await gateway.accounts(props.cluster)).map((item) => item.name)
+    } catch {
+      return (await gateway.associations(props.cluster)).map((item) => item.account)
+    }
+  },
+  user: async () => {
+    const results = await Promise.allSettled([gateway.users(), gateway.associations(props.cluster)])
+    const [directory, associations] = results
+    return [
+      ...(directory?.status === 'fulfilled' ? directory.value.map((item) => item.login) : []),
+      ...(associations?.status === 'fulfilled' ? associations.value.map((item) => item.user) : [])
+    ]
+  },
+  nodes: async () => (await gateway.nodes(props.cluster)).map((item) => item.name)
+}
+let generation = 0
+
+function sourceFor(field: Field) {
+  if (field.name === 'name' && ['partitionDelete', 'partitionSave'].includes(props.action))
+    return 'partition'
+  return { default_qos: 'qos', accounts: 'account', users: 'user' }[field.name] ?? field.name
+}
+
+function readonlyField(field: Field) {
+  return (field.name === 'name' || field.immutable) && props.initial?.[field.name] !== undefined
+}
+
+function fieldSuggestions(field: Field) {
+  const key = sourceFor(field)
+  return readonlyField(field) || !sources[key] ? undefined : (suggestions.value[key] ?? [])
+}
+
+async function loadSuggestions() {
+  const current = ++generation
+  suggestions.value = {}
+  const keys = new Set(
+    definition.value.fields?.filter((field) => !readonlyField(field)).map(sourceFor)
+  )
+  await Promise.all(
+    [...keys].map(async (key) => {
+      const load = sources[key]
+      if (!load) return
+      try {
+        const options = await load()
+        if (current === generation && open.value) {
+          suggestions.value[key] = [...new Set(options.filter(Boolean))].sort((a, b) =>
+            a.localeCompare(b, undefined, { numeric: true })
+          )
+        }
+      } catch {
+        // Permissions and older Slurm installations may limit candidate data.
+      }
+    })
+  )
+}
 
 watch(
   () => [props.cluster, props.action, props.target],
@@ -39,6 +100,7 @@ watch(
 function openDialog() {
   error.value = ''
   open.value = true
+  void loadSuggestions()
 }
 
 function closeDialog() {
@@ -105,24 +167,22 @@ async function submit(event: Event) {
   <button
     v-if="allowed"
     type="button"
-    class="rounded-md px-3 py-2 text-sm font-semibold ring-1 ring-inset disabled:opacity-50"
+    class="material-action disabled:opacity-50"
     :class="
       definition.destructive
         ? 'text-red-700 ring-red-300 hover:bg-red-50 dark:text-red-300 dark:hover:bg-red-950'
-        : 'text-slurmweb-dark dark:text-slurmweb-light ring-gray-300 hover:bg-gray-50 dark:ring-gray-600 dark:hover:bg-gray-800'
+        : 'material-action-neutral'
     "
     :disabled="busy"
     @click="openDialog"
   >
     {{ t(definition.label) }}
   </button>
-  <Dialog v-if="open && allowed" :open="open" class="relative z-50" @close="closeDialog">
+  <Dialog v-if="open && allowed" :open="open" class="relative z-[80]" @close="closeDialog">
     <div class="fixed inset-0 bg-gray-900/65" aria-hidden="true" />
     <div class="fixed inset-0 overflow-y-auto p-4">
       <div class="flex min-h-full items-center justify-center">
-        <DialogPanel
-          class="w-full max-w-lg rounded-xl bg-white p-6 shadow-xl dark:bg-gray-900 dark:text-gray-100"
-        >
+        <DialogPanel class="material-dialog">
           <DialogTitle class="mb-2 text-lg font-semibold">{{ t(definition.label) }}</DialogTitle>
           <p v-if="target || props.initial?.name" class="text-sm text-gray-600 dark:text-gray-300">
             {{ target || props.initial?.name }}
@@ -134,8 +194,19 @@ async function submit(event: Event) {
             <template v-for="field in standard" :key="field.name">
               <label class="block text-sm font-medium">
                 {{ t(field.label) }}
+                <SuggestedInput
+                  v-if="fieldSuggestions(field)"
+                  :key="field.name"
+                  :name="field.name"
+                  :label="t(field.label)"
+                  :initial="String(initialValue(field))"
+                  :options="fieldSuggestions(field)!"
+                  :multiple="['accounts', 'users', 'nodes'].includes(field.name)"
+                  :required="field.required"
+                  :placeholder="field.placeholder"
+                />
                 <textarea
-                  v-if="field.type === 'textarea'"
+                  v-else-if="field.type === 'textarea'"
                   :name="field.name"
                   :value="initialValue(field)"
                   :required="field.required"
@@ -151,10 +222,7 @@ async function submit(event: Event) {
                   :required="field.required"
                   :min="field.min"
                   :max="field.max"
-                  :readonly="
-                    (field.name === 'name' || field.immutable) &&
-                    props.initial?.[field.name] !== undefined
-                  "
+                  :readonly="readonlyField(field)"
                   :class="inputClass"
                 />
               </label>
@@ -166,7 +234,19 @@ async function submit(event: Event) {
               <summary class="cursor-pointer font-medium">{{ t('Advanced options') }}</summary>
               <label v-for="field in advanced" :key="field.name" class="mt-3 block">
                 {{ t(field.label) }}
+                <SuggestedInput
+                  v-if="fieldSuggestions(field)"
+                  :key="field.name"
+                  :name="field.name"
+                  :label="t(field.label)"
+                  :initial="String(initialValue(field))"
+                  :options="fieldSuggestions(field)!"
+                  :multiple="['accounts', 'users', 'nodes'].includes(field.name)"
+                  :required="field.required"
+                  :placeholder="field.placeholder"
+                />
                 <input
+                  v-else
                   :name="field.name"
                   :type="field.type || 'text'"
                   :value="initialValue(field)"

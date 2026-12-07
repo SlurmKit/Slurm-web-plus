@@ -78,7 +78,7 @@ watch(
     :breadcrumb="[{ title: 'Scheduling' }]"
   >
     <div>
-      <div class="px-4 py-16 sm:px-6 lg:px-8">
+      <div class="py-7">
         <h1 class="text-3xl font-bold tracking-tight text-gray-900 dark:text-gray-100">
           {{ t('Scheduling') }}
         </h1>

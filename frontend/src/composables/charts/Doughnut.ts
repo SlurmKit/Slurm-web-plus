@@ -6,7 +6,8 @@
  * SPDX-License-Identifier: MIT
 
 */
-import { onMounted, useTemplateRef } from 'vue'
+import { isDark } from '@/composables/Appearance'
+import { onMounted, onUnmounted, useTemplateRef, watch } from 'vue'
 import { Chart } from 'chart.js/auto'
 import type { ChartOptions } from 'chart.js'
 
@@ -28,19 +29,14 @@ export default function useDoughnutChart(
     }
   }
 
-  let borderColor = '#ffffff'
-  /* Detect dark mode to set darker grid and axis colors */
-  if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
-    borderColor = '#333333'
-  }
-
   function updateData(data: number[]) {
     if (!chart) return
+    chart.options.color = isDark.value ? '#b1bdd2' : '#4b586e'
     chart.data.datasets = [
       {
         data: data,
         backgroundColor: labels.map((label) => label.color),
-        borderColor: borderColor,
+        borderColor: isDark.value ? '#232e40' : '#fff',
         rotation: 180
       }
     ]
@@ -60,6 +56,9 @@ export default function useDoughnutChart(
       updateData(data)
     }
   })
+
+  watch(isDark, () => updateData((chart?.data.datasets[0]?.data as number[]) ?? data))
+  onUnmounted(() => chart?.destroy())
 
   return { updateData }
 }

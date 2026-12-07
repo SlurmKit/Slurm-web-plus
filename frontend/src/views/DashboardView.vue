@@ -42,15 +42,13 @@ watch(
     :breadcrumb="[{ title: 'Dashboard' }]"
   >
     <div class="mx-auto max-w-7xl">
+      <h1 class="mb-5 text-3xl font-semibold tracking-tight">{{ t('Dashboard') }}</h1>
       <ErrorAlert v-if="unable"
         >{{ t('Unable to retrieve statistics from cluster') }}
         <span class="font-medium">{{ cluster }}</span></ErrorAlert
       >
-      <div
-        v-else
-        class="grid grid-cols-2 gap-px bg-gray-200 md:grid-cols-3 xl:grid-cols-6 dark:bg-gray-700"
-      >
-        <div class="bg-white px-4 py-6 sm:px-6 lg:px-8 dark:bg-gray-900">
+      <div v-else class="dashboard-metrics grid grid-cols-2 md:grid-cols-3 2xl:grid-cols-6">
+        <div class="dashboard-metric">
           <p class="text-sm leading-6 font-medium text-gray-400 dark:text-gray-200">
             {{ t('Nodes') }}
           </p>
@@ -65,7 +63,7 @@ watch(
             <div class="h-10 w-10 rounded-full bg-slate-200 dark:bg-slate-800"></div>
           </div>
         </div>
-        <div class="bg-white px-4 py-6 sm:px-6 lg:px-8 dark:bg-gray-900">
+        <div class="dashboard-metric">
           <p class="text-sm leading-6 font-medium text-gray-400 dark:text-gray-200">
             {{ t('Cores') }}
           </p>
@@ -80,13 +78,13 @@ watch(
             <div class="h-10 w-10 rounded-full bg-slate-200 dark:bg-slate-800"></div>
           </div>
         </div>
-        <div class="bg-white px-4 py-6 sm:px-6 lg:px-8 dark:bg-gray-900">
+        <div class="dashboard-metric">
           <p class="text-sm leading-6 font-medium text-gray-400 dark:text-gray-200">
             {{ t('Memory') }}
           </p>
           <span
             v-if="loaded && data"
-            id="metric-cores"
+            id="metric-memory"
             class="text-4xl font-semibold tracking-tight text-gray-600 dark:text-gray-500"
           >
             {{ getMBHumanUnit(data.resources.memory) }}
@@ -95,11 +93,11 @@ watch(
             <div class="h-10 w-10 rounded-full bg-slate-200 dark:bg-slate-800"></div>
           </div>
         </div>
-        <div class="bg-white px-4 py-6 sm:px-6 lg:px-8 dark:bg-gray-900">
+        <div class="dashboard-metric">
           <p class="text-sm leading-6 font-medium text-gray-400 dark:text-gray-200">GPU</p>
           <span
             v-if="loaded && data"
-            id="metric-cores"
+            id="metric-gpus"
             :class="[
               data.resources.gpus
                 ? 'text-gray-600 dark:text-gray-500'
@@ -113,7 +111,7 @@ watch(
             <div class="h-10 w-10 rounded-full bg-slate-200 dark:bg-slate-800"></div>
           </div>
         </div>
-        <div class="bg-white px-4 py-6 sm:px-6 lg:px-8 dark:bg-gray-900">
+        <div class="dashboard-metric">
           <p class="text-sm leading-6 font-medium text-gray-400 dark:text-gray-200">
             {{ t('Running jobs') }}
           </p>
@@ -128,7 +126,7 @@ watch(
             <div class="h-10 w-10 rounded-full bg-slate-200 dark:bg-slate-800"></div>
           </div>
         </div>
-        <div class="bg-white px-4 py-6 sm:px-6 lg:px-8 dark:bg-gray-900">
+        <div class="dashboard-metric">
           <p class="text-sm leading-6 font-medium text-gray-400 dark:text-gray-200">
             {{ t('Total jobs') }}
           </p>

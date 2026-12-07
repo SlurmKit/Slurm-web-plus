@@ -11,7 +11,7 @@ import { RouterView } from 'vue-router'
 import LeaveSettingsButton from '@/components/settings/LeaveSettingsButton.vue'
 </script>
 <template>
-  <div class="mx-16">
+  <div class="mx-auto max-w-7xl px-4 sm:px-8">
     <LeaveSettingsButton />
     <RouterView />
   </div>

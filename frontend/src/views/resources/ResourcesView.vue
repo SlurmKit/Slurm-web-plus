@@ -203,7 +203,7 @@ onMounted(() => {
     <div>
       <ResourcesFiltersPanel :cluster="cluster" :nbNodes="filteredNodes.length" />
 
-      <div class="mx-auto flex items-center justify-between px-4 py-16 sm:px-6 lg:px-8">
+      <div class="mx-auto flex items-center justify-between py-7">
         <div>
           <h1 class="text-3xl font-bold tracking-tight text-gray-900 dark:text-gray-100">
             {{ t('Nodes') }}
