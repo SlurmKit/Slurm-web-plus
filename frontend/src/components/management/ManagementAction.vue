@@ -45,7 +45,7 @@ function closeDialog() {
   if (!busy.value) open.value = false
 }
 
-function initial(field: Field) {
+function initialValue(field: Field) {
   return props.initial?.[field.name] ?? (field.name === 'script' ? '#!/bin/bash\n' : '')
 }
 
@@ -64,11 +64,11 @@ async function submit(event: Event) {
       if (
         props.initial &&
         field.name !== 'name' &&
-        String(initial(field)) === value &&
+        String(initialValue(field)) === value &&
         field.name !== 'priority'
       )
         continue
-      if (!value && !(props.initial && field.name === 'description' && initial(field) !== ''))
+      if (!value && !(props.initial && field.name === 'description' && initialValue(field) !== ''))
         continue
       if (field.type === 'number') data[field.name] = Number(value)
       else if (field.type === 'datetime-local')
@@ -132,7 +132,7 @@ async function submit(event: Event) {
                 <textarea
                   v-if="field.type === 'textarea'"
                   :name="field.name"
-                  :value="initial(field)"
+                  :value="initialValue(field)"
                   :required="field.required"
                   :class="inputClass"
                   rows="5"
@@ -141,7 +141,7 @@ async function submit(event: Event) {
                   v-else
                   :name="field.name"
                   :type="field.type || 'text'"
-                  :value="initial(field)"
+                  :value="initialValue(field)"
                   :placeholder="field.placeholder"
                   :required="field.required"
                   :min="field.min"
@@ -161,7 +161,7 @@ async function submit(event: Event) {
                 <input
                   :name="field.name"
                   :type="field.type || 'text'"
-                  :value="initial(field)"
+                  :value="initialValue(field)"
                   :min="field.min"
                   :max="field.max"
                   :placeholder="field.placeholder"
