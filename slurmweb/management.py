@@ -287,7 +287,7 @@ def advanced_request(data, spec):
             or not raw
             or len(raw) > 256
             or raw in (".", "..")
-            or not re.fullmatch(r"[\w.,+@-]+", raw, re.ASCII)
+            or not re.fullmatch(r"[\w.,+@:\[\]-]+", raw, re.ASCII)
         ):
             raise ValueError("Invalid URL parameter")
         return quote(raw, safe="")

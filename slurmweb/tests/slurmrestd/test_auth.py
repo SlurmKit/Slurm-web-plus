@@ -94,6 +94,20 @@ class TestSlurmrestdAuthentifier(unittest.TestCase):
                 key,
             )
 
+    def test_static_headers_use_token_username_when_unset(self):
+        with tempfile.NamedTemporaryFile() as fh:
+            key_path = Path(fh.name)
+            jwt_gen_key(key_path)
+            manager = JWTBaseManager("HS256", JWTPrivateKeyFileLoader(key_path))
+            token = manager.generate(duration=1, claimset={"sun": "cluster-admin"})
+
+        inferred = SlurmrestdAuthentifier("jwt", "static", None, key_path, 3600, token)
+        explicit = SlurmrestdAuthentifier(
+            "jwt", "static", "operator", key_path, 3600, token
+        )
+        self.assertEqual(inferred.headers()["X-SLURM-USER-NAME"], "cluster-admin")
+        self.assertEqual(explicit.headers()["X-SLURM-USER-NAME"], "operator")
+
     def test_static_headers_expiration_warning(self):
         with tempfile.NamedTemporaryFile() as fh:
             key_path = Path(fh.name)

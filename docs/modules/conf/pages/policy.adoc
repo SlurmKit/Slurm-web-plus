@@ -239,8 +239,9 @@ Slurm-web login for `jobs-submit` must match the user's Slurm account identity
 on the cluster. The agent sets the job owner from that authenticated login.
 
 To connect to a remote Slurm REST service, configure `uri`, `auth=jwt`,
-`jwt_mode=static`, `jwt_user` and `jwt_token` in the agent's `[slurmrestd]`
-section. Use a Slurm JWT that can perform the required operations. The token
+`jwt_mode=static` and `jwt_token` in the agent's `[slurmrestd]` section.
+Use a Slurm JWT that can perform the required operations. The agent reads the
+username from the token's `sun` claim unless `jwt_user` is set. The token
 stays on the agent and is separate from the user's Slurm-web login. Replace an
 expired token in the agent configuration and restart the agent to load it.
 
