@@ -78,6 +78,27 @@ actions:
       Slurm-web v9.
     deprecated: true
     replaced_by: partitions-view
+  qos-manage: |
+    Create, update and delete Slurm QoS records.
+  nodes-manage: |
+    Drain and resume compute nodes.
+  jobs-manage: |
+    Update and requeue jobs on the cluster.
+  jobs-submit: |
+    Submit a batch job as the authenticated Slurm-web user.
+  reservations-manage: |
+    Create and delete Slurm reservations.
+  accounts-manage: |
+    Create, update and delete Slurm accounting accounts.
+  scheduler-manage: |
+    Reload the deployed Slurm configuration.
+  slurm-api-manage: |
+    Execute advanced Slurm REST operations with the agent service credential.
+    Grant only to cluster administrators.
+  users-manage: |
+    Create and delete Slurm accounting users and change their default account.
+  partitions-manage: |
+    Create, update and delete Slurm partitions via the controller.
   qos-view: |
     Get _QOS_ entry in main menu and permission to view the list of defined QOS.
   view-qos:

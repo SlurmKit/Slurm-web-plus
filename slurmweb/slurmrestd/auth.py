@@ -27,14 +27,14 @@ class SlurmrestdAuthentifier:
         self,
         method: str,
         jwt_mode: str,
-        jwt_user: str,
+        jwt_user: t.Optional[str],
         jwt_key: Path,
         jwt_lifespan: int,
         jwt_token: t.Optional[str],
     ):
         self.method = method
         self.jwt_mode = jwt_mode
-        self.jwt_user = jwt_user
+        self.jwt_user = jwt_user or "slurm"
         self.jwt_key = jwt_key
         self.jwt_lifespan = jwt_lifespan
         self.jwt_token = None
@@ -59,6 +59,10 @@ class SlurmrestdAuthentifier:
                 raise SlurmwebConfigurationError(
                     f"Invalid slurmrestd JWT: {err}"
                 ) from err
+            if not jwt_user:
+                username = payload.get("sun")
+                if isinstance(username, str) and username:
+                    self.jwt_user = username
             self.expiration = payload["exp"]
             return
 

@@ -51,6 +51,12 @@ import type {
   SlurmDiagStatistics
 } from '@/composables/gateway/slurm/types'
 
+export interface SlurmManagementOperation {
+  path: string
+  method: string
+  summary: string
+}
+
 export type JobControlOperation = 'cancel' | 'hold' | 'release'
 
 export interface JobControlResult {
@@ -191,6 +197,35 @@ export function useGatewayAPI() {
 
   async function diag(cluster: string): Promise<SlurmDiagStatistics> {
     return await restAPI.get<SlurmDiagStatistics>(`/agents/${cluster}/diag`)
+  }
+
+  async function schedulerSettings(cluster: string) {
+    return await restAPI.get<Record<string, string | number>>(
+      `/agents/${cluster}/scheduler-settings`
+    )
+  }
+
+  async function managementOperations(cluster: string) {
+    return await restAPI.get<SlurmManagementOperation[]>(`/agents/${cluster}/management-operations`)
+  }
+
+  async function managementRequest(cluster: string, request: Record<string, unknown>) {
+    return await restAPI.post<{ status: number; data: unknown }>(
+      `/agents/${cluster}/management-request`,
+      request
+    )
+  }
+
+  async function manage(
+    cluster: string,
+    operation: string,
+    fields: Record<string, string | number>,
+    target?: string
+  ) {
+    return await restAPI.post<{ operation: string; job_id?: number }>(
+      `/agents/${cluster}/management/${operation}`,
+      { fields, target }
+    )
   }
 
   async function job_cancel(cluster: string, job: number): Promise<JobControlResult> {
@@ -357,6 +392,10 @@ export function useGatewayAPI() {
     jobs,
     jobsPast,
     job,
+    manage,
+    schedulerSettings,
+    managementOperations,
+    managementRequest,
     job_cancel,
     job_hold,
     job_release,

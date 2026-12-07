@@ -7,6 +7,7 @@
 -->
 
 <script setup lang="ts">
+import ManagementAction from '@/components/management/ManagementAction.vue'
 import { watch } from 'vue'
 import ClusterMainLayout from '@/components/ClusterMainLayout.vue'
 import { useClusterDataPoller } from '@/composables/DataPoller'
@@ -47,6 +48,7 @@ watch(
           Advanced reservations defined on cluster
         </p>
       </div>
+      <ManagementAction :cluster="cluster" action="reservationCreate" />
     </div>
     <ErrorAlert v-if="unable"
       >Unable to retrieve reservations from cluster
@@ -129,6 +131,13 @@ watch(
                     class="bg-slurmweb-light/50 dark:bg-slurmweb-verydark text-slurmweb-dark dark:text-slurmweb-light ring-slurmweb-dark/10 m-1 inline-flex items-center rounded-md px-2 py-1 text-xs font-medium ring-1 ring-inset"
                     >{{ flag }}</span
                   >
+                </td>
+                <td class="px-3 py-2 text-right">
+                  <ManagementAction
+                    :cluster="cluster"
+                    action="reservationDelete"
+                    :target="reservation.name"
+                  />
                 </td>
               </tr>
             </tbody>

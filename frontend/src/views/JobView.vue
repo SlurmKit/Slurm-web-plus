@@ -7,6 +7,7 @@
 -->
 
 <script setup lang="ts">
+import ManagementAction from '@/components/management/ManagementAction.vue'
 import { computed, onMounted, ref, watch } from 'vue'
 import type { Component } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
@@ -272,6 +273,22 @@ onMounted(() => {
          are vertically aligned. -->
     <div class="flex items-center justify-between">
       <JobBackButton :cluster="cluster" />
+      <div v-if="!unable && loaded && job && isLatestRun" class="my-4 flex flex-wrap gap-2">
+        <ManagementAction
+          v-if="job.state.current.includes('PENDING')"
+          :cluster="cluster"
+          action="jobEdit"
+          :target="String(id)"
+        />
+        <ManagementAction
+          v-if="
+            job.state.current.some((state) => ['PENDING', 'RUNNING', 'SUSPENDED'].includes(state))
+          "
+          :cluster="cluster"
+          action="jobRequeue"
+          :target="String(id)"
+        />
+      </div>
       <JobControlButtons
         v-if="!unable && loaded && job && isLatestRun"
         class="mt-8 mb-16"

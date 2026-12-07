@@ -7,6 +7,7 @@
 -->
 
 <script setup lang="ts">
+import ManagementAction from '@/components/management/ManagementAction.vue'
 import { computed, watch } from 'vue'
 import { RouterLink } from 'vue-router'
 import { useRuntimeStore } from '@/stores/runtime'
@@ -83,6 +84,15 @@ watch(
           <p class="mt-1 max-w-2xl text-sm leading-6 text-gray-500 dark:text-gray-300">
             All node statuses
           </p>
+        </div>
+        <div class="flex flex-wrap items-start gap-2">
+          <ManagementAction
+            v-if="!node.data.value.state.includes('DRAIN')"
+            :cluster="cluster"
+            action="nodeDrain"
+            :target="nodeName"
+          />
+          <ManagementAction v-else :cluster="cluster" action="nodeResume" :target="nodeName" />
         </div>
       </div>
       <div class="flex flex-wrap">

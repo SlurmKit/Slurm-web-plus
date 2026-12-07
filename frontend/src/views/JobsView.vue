@@ -7,6 +7,7 @@
 -->
 
 <script setup lang="ts">
+import ManagementAction from '@/components/management/ManagementAction.vue'
 import { onMounted, watch, computed } from 'vue'
 import { useRoute } from 'vue-router'
 import { useRuntimeStore } from '@/stores/runtime'
@@ -107,6 +108,9 @@ onMounted(() => {
         </div>
       </div>
 
+      <div class="mb-4 px-4 sm:px-6 lg:px-8">
+        <ManagementAction :cluster="cluster" action="jobSubmit" />
+      </div>
       <section aria-labelledby="filter-heading" class="-mx-4 -my-2 sm:-mx-6 lg:-mx-8">
         <h2 id="filter-heading" class="sr-only">Filters</h2>
 

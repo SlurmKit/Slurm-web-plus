@@ -16,6 +16,7 @@ from rfl.web.tokens import check_jwt
 from rfl.core.asyncio import asyncio_run
 
 from ..markdown import render_html
+from ..management import ACTIONS
 from ..version import get_version
 
 
@@ -312,6 +313,32 @@ def node(cluster: str, name: str):
 @validate_cluster
 def partitions(cluster: str):
     return proxy_agent(cluster, "partitions", request.token)
+
+
+@check_jwt
+@validate_cluster
+def scheduler_settings(cluster: str):
+    return proxy_agent(cluster, "scheduler-settings", request.token)
+
+
+@check_jwt
+@validate_cluster
+def management_operations(cluster: str):
+    return proxy_agent(cluster, "management-operations", request.token)
+
+
+@check_jwt
+@validate_cluster
+def management_request(cluster: str):
+    return proxy_agent(cluster, "management-request", request.token)
+
+
+@check_jwt
+@validate_cluster
+def management(cluster: str, operation: str):
+    if operation not in ACTIONS:
+        abort(404, "Unknown management operation")
+    return proxy_agent(cluster, f"management/{operation}", request.token)
 
 
 @check_jwt

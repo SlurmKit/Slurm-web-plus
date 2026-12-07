@@ -7,6 +7,7 @@
 -->
 
 <script setup lang="ts">
+import ManagementAction from '@/components/management/ManagementAction.vue'
 import { computed, watch } from 'vue'
 import { RouterLink, useRouter } from 'vue-router'
 import { ChevronLeftIcon } from '@heroicons/vue/20/solid'
@@ -285,6 +286,7 @@ function hasDifferentQos(userAssoc: SlurmAssociation): boolean {
             Account information, limits, and user associations.
           </p>
         </div>
+        <ManagementAction :cluster="cluster" action="accountDelete" :target="account" />
         <RouterLink
           :to="{ name: 'jobs', params: { cluster }, query: { accounts: account } }"
           class="bg-slurmweb dark:bg-slurmweb-verydark hover:bg-slurmweb-dark focus-visible:outline-slurmweb-dark inline-flex items-center gap-x-2 rounded-md px-3.5 py-2.5 text-sm font-semibold text-white shadow-xs focus-visible:outline-2 focus-visible:outline-offset-2"

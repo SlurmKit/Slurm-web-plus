@@ -102,9 +102,10 @@ slurmrestd:
       This parameter is used only when `auth` is _jwt_.
   jwt_user:
     type: str
-    default: slurm
     doc: |
-      The user name used in HTTP headers with JWT authentication.
+      The user name used in HTTP headers with JWT authentication. When omitted,
+      static mode uses the token's `sun` claim if present. Automatic mode and
+      tokens without a `sun` claim default to `slurm`.
 
       This parameter is used only when `auth` is _jwt_.
   jwt_lifespan:

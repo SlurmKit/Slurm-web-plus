@@ -4,6 +4,7 @@
 #
 # SPDX-License-Identifier: MIT
 
+from functools import wraps
 from typing import Any, Callable, Dict, Optional, Tuple
 import logging
 import time
@@ -13,6 +14,7 @@ from flask import Response, current_app, jsonify, abort, request
 from rfl.web.tokens import rbac_action, check_jwt
 
 from ..version import get_version
+from ..management import ACTIONS, advanced_request, build_request, discover_operations
 from ..errors import SlurmwebCacheError, SlurmwebMetricsDBError
 
 from ..slurmrestd.errors import (
@@ -80,6 +82,7 @@ def handle_slurmrestd_errors(func):
     error responses. Also handles SlurmwebCacheError for cache-related issues.
     """
 
+    @wraps(func)
     def wrapper(*args, **kwargs):
         try:
             return func(*args, **kwargs)
@@ -474,6 +477,80 @@ def node(name: str):
 @rbac_action("partitions-view")
 def partitions():
     return jsonify(slurmrest("partitions"))
+
+
+@rbac_action("scheduler-manage")
+def scheduler_settings():
+    return jsonify(slurmrest("scheduler_settings"))
+
+
+@rbac_action("slurm-api-manage")
+@handle_slurmrestd_errors
+def management_operations():
+    return jsonify(
+        list(discover_operations(current_app.slurmrestd.management_openapi()))
+    )
+
+
+@rbac_action("slurm-api-manage")
+@handle_slurmrestd_errors
+def management_request():
+    if request.content_length and request.content_length > 512 * 1024:
+        abort(413, "Management request is too large")
+    try:
+        args = advanced_request(
+            request.get_json(silent=True), current_app.slurmrestd.management_openapi()
+        )
+    except ValueError as err:
+        abort(400, str(err))
+    result = current_app.slurmrestd.management_advanced(*args)
+    component, version, endpoint, method = args[:4]
+    logger.info(
+        "Advanced management %s %s v%s %s by %s (HTTP/%d)",
+        method,
+        component,
+        version,
+        endpoint,
+        request.user.login,
+        result["status"],
+    )
+    return jsonify(result)
+
+
+@check_jwt
+@handle_slurmrestd_errors
+def management(operation: str):
+    action = ACTIONS.get(operation)
+    if action is None:
+        abort(404, "Unknown management operation")
+    if not current_app.policy.allowed_user_action(request.user, action.permission):
+        abort(403, "Management operation not permitted")
+    if request.content_length and request.content_length > 512 * 1024:
+        abort(413, "Management request is too large")
+    payload = request.get_json(silent=True)
+    if not isinstance(payload, dict) or set(payload) - {"target", "fields"}:
+        abort(400, "Invalid management request")
+    try:
+        action, endpoint, body = build_request(
+            operation,
+            payload.get("target"),
+            payload.get("fields", {}),
+            request.user.login,
+        )
+    except ValueError as err:
+        abort(400, str(err))
+    target = payload.get("target")
+    try:
+        result = current_app.slurmrestd.manage(action, endpoint, body, target)
+    except SlurmrestdInternalError as err:
+        abort(400, err.description)
+    logger.info(
+        "Management operation %s completed by %s", operation, request.user.login
+    )
+    response = {"operation": operation}
+    if operation == "job-submit" and "job_id" in result:
+        response["job_id"] = result["job_id"]
+    return jsonify(response)
 
 
 @rbac_action("qos-view")

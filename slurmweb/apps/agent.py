@@ -63,6 +63,22 @@ class SlurmwebAppAgent(SlurmwebWebApp, RFLTokenizedRBACWebApp):
         SlurmwebAppRoute(f"/v{get_version()}/nodes", views.nodes),
         SlurmwebAppRoute(f"/v{get_version()}/node/<name>", views.node),
         SlurmwebAppRoute(f"/v{get_version()}/partitions", views.partitions),
+        SlurmwebAppRoute(
+            f"/v{get_version()}/management/<operation>",
+            views.management,
+            methods=["POST"],
+        ),
+        SlurmwebAppRoute(
+            f"/v{get_version()}/management-operations", views.management_operations
+        ),
+        SlurmwebAppRoute(
+            f"/v{get_version()}/management-request",
+            views.management_request,
+            methods=["POST"],
+        ),
+        SlurmwebAppRoute(
+            f"/v{get_version()}/scheduler-settings", views.scheduler_settings
+        ),
         SlurmwebAppRoute(f"/v{get_version()}/qos", views.qos),
         SlurmwebAppRoute(f"/v{get_version()}/reservations", views.reservations),
         SlurmwebAppRoute(f"/v{get_version()}/accounts", views.accounts),
