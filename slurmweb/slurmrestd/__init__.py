@@ -316,6 +316,16 @@ class Slurmrestd:
         return {"status": response.status_code, "data": data}
 
     def manage(self, action, endpoint, body, target):
+        if action.query:
+            if self.api_version is None:
+                self.discover()
+            return self._execute_request(
+                action.component,
+                self.api_version,
+                endpoint,
+                method=action.method,
+                params=body,
+            )
         return self._write(action.component, endpoint, action.method, json=body)
 
     def job_cancel(self, job_id: int) -> t.Dict[str, t.Any]:

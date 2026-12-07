@@ -554,6 +554,20 @@ def management(operation: str):
     response = {"operation": operation}
     if operation == "job-submit" and "job_id" in result:
         response["job_id"] = result["job_id"]
+    if operation == "jobs-requeue":
+        response["failed_jobs"] = [
+            str(item.get("job_id", "?"))
+            for group in result.get("status") or []
+            for item in group
+            if item.get("error_code")
+        ]
+    result_field = {
+        "hostlist-expand": "hostnames",
+        "hostlist-compress": "hostlist",
+        "licenses-list": "licenses",
+    }.get(operation)
+    if result_field:
+        response[result_field] = result.get(result_field)
     return jsonify(response)
 
 

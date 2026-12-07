@@ -97,6 +97,12 @@ watch(
             :target="nodeName"
           />
           <ManagementAction v-else :cluster="cluster" action="nodeResume" :target="nodeName" />
+          <ManagementAction
+            :cluster="cluster"
+            action="nodeEdit"
+            :target="nodeName"
+            @saved="node.setCluster(cluster)"
+          />
         </div>
       </div>
       <div class="flex flex-wrap">

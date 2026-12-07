@@ -9,7 +9,6 @@
 <script setup lang="ts">
 import { t } from '@/locales'
 import SchedulerSettings from '@/components/management/SchedulerSettings.vue'
-import AdvancedOperations from '@/components/management/AdvancedOperations.vue'
 import { ref, computed, watch } from 'vue'
 import { useClusterDataPoller } from '@/composables/DataPoller'
 import type { SlurmDiagStatistics } from '@/composables/gateway/slurm/types'
@@ -92,7 +91,6 @@ watch(
         </p>
       </div>
       <SchedulerSettings :key="cluster" :cluster="cluster" class="mb-6" />
-      <AdvancedOperations :key="cluster" :cluster="cluster" class="mb-6" />
       <ErrorAlert v-if="unable"
         >{{ t('Unable to retrieve scheduling statistics from cluster') }}
         <span class="font-medium">{{ cluster }}</span></ErrorAlert

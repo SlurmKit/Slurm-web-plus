@@ -9,6 +9,7 @@ type Field = {
   max?: number
   placeholder?: string
   advanced?: boolean
+  immutable?: boolean
 }
 
 type Action = {
@@ -44,7 +45,68 @@ const accountFields: Field[] = [
   { name: 'organization', label: 'Organization', advanced: true }
 ]
 
+const associationFields: Field[] = [
+  { name: 'account', label: 'Account name', required: true, immutable: true },
+  { name: 'user', label: 'Slurm user', required: true, immutable: true },
+  { name: 'partition', label: 'Partition', immutable: true },
+  { name: 'default_qos', label: 'Default QoS' },
+  { name: 'max_jobs', label: 'Maximum running jobs', type: 'number', min: 0 },
+  { name: 'max_wall_minutes', label: 'Maximum time per job (minutes)', type: 'number', min: 0 },
+  { name: 'priority', label: 'Association priority', type: 'number', min: 0, advanced: true }
+]
+
 export const actions = {
+  jobsRequeue: {
+    operation: 'jobs-requeue',
+    label: 'Requeue selected jobs',
+    permission: 'jobs-manage',
+    message:
+      'Slurm will return the selected jobs to the queue. Running jobs may restart from the beginning.',
+    fields: [{ name: 'jobs', label: 'Selected jobs', required: true, immutable: true }]
+  },
+  associationAdd: {
+    operation: 'association-save',
+    label: 'Add account association',
+    permission: 'accounts-manage',
+    fields: associationFields
+  },
+  associationEdit: {
+    operation: 'association-save',
+    label: 'Edit account association',
+    permission: 'accounts-manage',
+    fields: associationFields
+  },
+  associationDelete: {
+    operation: 'association-delete',
+    label: 'Remove account association',
+    permission: 'accounts-manage',
+    destructive: true,
+    message: 'Remove this user association from the account?'
+  },
+  accountEdit: {
+    operation: 'account-save',
+    label: 'Edit account',
+    permission: 'accounts-manage',
+    fields: accountFields
+  },
+  nodeEdit: {
+    operation: 'node-update',
+    label: 'Edit node properties',
+    permission: 'nodes-manage',
+    fields: [
+      { name: 'comment', label: 'Comment' },
+      { name: 'features', label: 'Available features (comma-separated)' }
+    ]
+  },
+  reservationEdit: {
+    operation: 'reservation-update',
+    label: 'Edit reservation',
+    permission: 'reservations-manage',
+    fields: [
+      { name: 'duration', label: 'Duration (minutes)', type: 'number', min: 1 },
+      { name: 'comment', label: 'Comment' }
+    ]
+  },
   qosCreate: {
     operation: 'qos-save',
     label: 'Add QoS',

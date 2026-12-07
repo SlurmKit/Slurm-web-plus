@@ -369,8 +369,12 @@ filters:
     content: str
     default:
     - account
+    - cluster
+    - default
+    - id
     - max
     - parent_account
+    - partition
     - qos
     - user
     doc: |

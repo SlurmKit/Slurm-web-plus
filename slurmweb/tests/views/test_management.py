@@ -96,6 +96,18 @@ class TestManagementViews(TestAgentBase):
             body["method"] = "POST"
             assert self.client.post(url, json=body).status_code == 400
 
+    def test_batch_requeue_reports_individual_failures(self):
+        self.app.slurmrestd.manage.return_value = {
+            "status": [
+                [{"job_id": 42, "error_code": 0}, {"job_id": 43, "error_code": 1}]
+            ]
+        }
+        url = f"{self.url}/management/jobs-requeue"
+        payload = {"fields": {"jobs": "42,43"}}
+        assert self.client.post(url, json=payload).status_code == 403
+        with ModifyActionsInPolicy(self.app.policy, "user", add="jobs-manage"):
+            assert self.client.post(url, json=payload).json["failed_jobs"] == ["43"]
+
 
 def test_openapi_catalog_covers_all_versioned_operations():
     import json
@@ -140,3 +152,60 @@ def test_job_priority_adjustments():
     assert payload == {"nice": -100, "site_factor": 50}
     _, _, payload = build_request("job-update", "42", {"priority": 1200}, "test")
     assert payload == {"priority": {"set": True, "infinite": False, "number": 1200}}
+
+
+def test_association_management_uses_typed_fields_and_exact_delete_selector():
+    from slurmweb.management import build_request
+    from slurmweb.slurmrestd import Slurmrestd
+
+    action, endpoint, body = build_request(
+        "association-save",
+        None,
+        {"account": "research", "user": "alice", "max_jobs": 2},
+        "admin",
+    )
+    assert (action.permission, action.component, endpoint) == (
+        "accounts-manage",
+        "slurmdb",
+        "associations/",
+    )
+    assert body == {
+        "associations": [
+            {
+                "account": "research",
+                "user": "alice",
+                "max": {
+                    "jobs": {"active": {"set": True, "infinite": False, "number": 2}}
+                },
+            }
+        ]
+    }
+    action, endpoint, query = build_request("association-delete", "42", {}, "admin")
+    backend = mock.Mock(api_version="0.0.45")
+    Slurmrestd.manage(backend, action, endpoint, query, "42")
+    backend._execute_request.assert_called_once_with(
+        "slurmdb", "0.0.45", "associations/", method="DELETE", params={"id": "42"}
+    )
+
+
+def test_resource_operations_generate_slurm_payloads():
+    from slurmweb.management import build_request
+
+    cases = [
+        ("node-update", "node01", {"features": "a,b"}, {"features": ["a", "b"]}),
+        (
+            "reservation-update",
+            "demo",
+            {"comment": "test"},
+            {"name": "demo", "comment": "test"},
+        ),
+        ("jobs-requeue", None, {"jobs": "42,43,42"}, {"jobs": ["42", "43"]}),
+        (
+            "hostlist-compress",
+            None,
+            {"hostnames": "node01\nnode02"},
+            {"hostnames": ["node01", "node02"]},
+        ),
+    ]
+    for operation, target, data, expected in cases:
+        assert build_request(operation, target, data, "admin")[2] == expected

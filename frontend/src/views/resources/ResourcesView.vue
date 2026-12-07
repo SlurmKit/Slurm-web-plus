@@ -24,6 +24,7 @@ import NodeMainState from '@/components/resources/NodeMainState.vue'
 import NodeAllocationState from '@/components/resources/NodeAllocationState.vue'
 import NodeGPU from '@/components/resources/NodeGPU.vue'
 import ClusterMainLayout from '@/components/ClusterMainLayout.vue'
+import ResourceTools from '@/components/resources/ResourceTools.vue'
 import ResourcesFiltersPanel from '@/components/resources/ResourcesFiltersPanel.vue'
 import ResourcesFiltersBar from '@/components/resources/ResourcesFiltersBar.vue'
 import { foldNodeset, expandNodeset } from '@/composables/Nodeset'
@@ -226,6 +227,11 @@ onMounted(() => {
         :nodes="filteredNodes"
         :mode="runtimeStore.resources.representation"
         :loading="!loaded"
+      />
+      <ResourceTools
+        v-if="runtimeStore.hasClusterPermission(cluster, 'nodes-view')"
+        :key="cluster"
+        :cluster="cluster"
       />
       <ResourcesFiltersBar />
 

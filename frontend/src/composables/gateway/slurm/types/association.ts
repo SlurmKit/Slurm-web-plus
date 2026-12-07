@@ -10,6 +10,10 @@ import type { SlurmOptionalNumber, SlurmTRES } from './basics'
 
 export interface SlurmAssociation {
   account: string
+  id?: number
+  partition?: string
+  cluster?: string
+  default?: { qos?: string }
   max: {
     jobs: {
       accruing: SlurmOptionalNumber

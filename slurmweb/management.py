@@ -7,7 +7,10 @@ from collections import namedtuple
 from urllib.parse import quote
 
 
-Action = namedtuple("Action", "permission component endpoint prepare method invalidate")
+Action = namedtuple(
+    "Action", "permission component endpoint prepare method invalidate query"
+)
+Action.__new__.__defaults__ = (False,)
 NAME = re.compile(r"[a-zA-Z0-9_][a-zA-Z0-9_.-]{0,127}\Z")
 
 
@@ -172,7 +175,124 @@ def partition_upsert(_target, data):
     return {"partitions": [result]}
 
 
+def association_save(_target, data):
+    entry = fields(
+        data,
+        ("account", "user"),
+        ("partition", "default_qos", "priority", "max_jobs", "max_wall_minutes"),
+    )
+    assoc = {
+        key: name(entry[key])
+        for key in ("account", "user", "partition")
+        if key in entry
+    }
+    if "default_qos" in entry:
+        assoc["default"] = {"qos": name(entry["default_qos"])}
+    if "priority" in entry:
+        assoc["priority"] = optional_number(entry["priority"])
+    jobs = {}
+    if "max_jobs" in entry:
+        jobs["active"] = optional_number(entry["max_jobs"])
+    if "max_wall_minutes" in entry:
+        jobs["per"] = {"wall_clock": optional_number(entry["max_wall_minutes"])}
+    if jobs:
+        assoc["max"] = {"jobs": jobs}
+    return {"associations": [assoc]}
+
+
+def node_update(_target, data):
+    entry = fields(data, optional=("comment", "features"))
+    if not entry:
+        raise ValueError("Choose at least one node setting to change")
+    if "comment" in entry:
+        entry["comment"] = string(entry["comment"])
+    if "features" in entry:
+        features = string(entry["features"])
+        entry["features"] = (
+            [name(item.strip()) for item in features.split(",")] if features else []
+        )
+    return entry
+
+
+def reservation_update(target, data):
+    entry = fields(data, optional=("duration", "comment"))
+    if not entry:
+        raise ValueError("Choose at least one reservation setting to change")
+    result = {"name": target}
+    if "duration" in entry:
+        result["duration"] = optional_number(number(entry["duration"], 1))
+    if "comment" in entry:
+        result["comment"] = string(entry["comment"])
+    return result
+
+
+def association_delete(target, data):
+    fields(data)
+    if not target.isdecimal() or int(target) <= 0:
+        raise ValueError("Enter a valid association ID")
+    return {"id": target}
+
+
+def expand_hosts(_target, data):
+    hostlist = string(fields(data, ("hostlist",))["hostlist"], 2048)
+    if not hostlist or not re.fullmatch(r"[a-zA-Z0-9_.\[\],-]+", hostlist):
+        raise ValueError("Enter a valid hostlist expression")
+    return {"hostlist": hostlist}
+
+
+def compress_hosts(_target, data):
+    raw = string(fields(data, ("hostnames",))["hostnames"], 8192)
+    return {"hostnames": [name(item) for item in re.split(r"[\s,]+", raw)]}
+
+
+def requeue_jobs(_target, data):
+    jobs = string(fields(data, ("jobs",))["jobs"], 2048).split(",")
+    if not 1 <= len(jobs) <= 100 or any(
+        not re.fullmatch(r"[1-9][0-9]{0,9}", job) for job in jobs
+    ):
+        raise ValueError("Select between 1 and 100 jobs")
+    return {"jobs": list(dict.fromkeys(jobs))}
+
+
 ACTIONS = {
+    "jobs-requeue": Action(
+        "jobs-manage", "slurm", "jobs/requeue", requeue_jobs, "POST", "jobs"
+    ),
+    "hostlist-expand": Action(
+        "nodes-view", "util", "hostnames", expand_hosts, "POST", None
+    ),
+    "hostlist-compress": Action(
+        "nodes-view", "util", "hostlist", compress_hosts, "POST", None
+    ),
+    "licenses-list": Action("nodes-view", "slurm", "licenses/", empty, "GET", None),
+    "association-save": Action(
+        "accounts-manage",
+        "slurmdb",
+        "associations/",
+        association_save,
+        "POST",
+        "associations",
+    ),
+    "association-delete": Action(
+        "accounts-manage",
+        "slurmdb",
+        "associations/",
+        association_delete,
+        "DELETE",
+        "associations",
+        True,
+    ),
+    "node-update": Action(
+        "nodes-manage", "slurm", "node/{target}", node_update, "POST", "nodes"
+    ),
+    "reservation-update": Action(
+        "reservations-manage",
+        "slurm",
+        "reservation",
+        reservation_update,
+        "POST",
+        "reservations",
+    ),
     "qos-save": Action("qos-manage", "slurmdb", "qos/", qos_upsert, "POST", "qos"),
     "qos-delete": Action(
         "qos-manage", "slurmdb", "qos/{target}", empty, "DELETE", "qos"
@@ -248,6 +368,8 @@ def build_request(operation, target, data, login):
         target = name(target)
         if operation.startswith("job-") and not target.isdecimal():
             raise ValueError("Enter a numeric job ID")
+    elif operation in ("association-delete", "reservation-update"):
+        target = name(target)
     elif target is not None:
         raise ValueError("Unexpected resource target")
     body = action.prepare(login if operation == "job-submit" else target, data)

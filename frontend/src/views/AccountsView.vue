@@ -20,7 +20,7 @@ import type { SlurmAssociation, SlurmAccountTreeNode } from '@/composables/gatew
 
 const { cluster } = defineProps<{ cluster: string }>()
 
-const { data, unable, loaded } = useClusterDataPoller<SlurmAssociation[]>(
+const { data, unable, loaded, setCluster } = useClusterDataPoller<SlurmAssociation[]>(
   cluster,
   'associations',
   120000
@@ -170,6 +170,11 @@ watch(
         <div class="mt-3">
           <ManagementAction :cluster="cluster" action="accountCreate" />
           <ManagementAction :cluster="cluster" action="userSave" />
+          <ManagementAction
+            :cluster="cluster"
+            action="associationAdd"
+            @saved="setCluster(cluster)"
+          />
         </div>
         <p class="mt-4 max-w-xl text-sm font-light text-gray-600 dark:text-gray-300">
           {{ t('Accounts defined on cluster') }}

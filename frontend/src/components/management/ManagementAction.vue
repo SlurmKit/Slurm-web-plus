@@ -64,6 +64,7 @@ async function submit(event: Event) {
       if (
         props.initial &&
         field.name !== 'name' &&
+        !field.immutable &&
         String(initialValue(field)) === value &&
         field.name !== 'priority'
       )
@@ -79,6 +80,10 @@ async function submit(event: Event) {
     const target = targetField ? String(data[targetField] || '') : props.target
     if (targetField) delete data[targetField]
     const result = await gateway.manage(cluster, definition.value.operation, data, target)
+    if (result.failed_jobs?.length) {
+      error.value = t('Slurm could not requeue: {jobs}', { jobs: result.failed_jobs.join(', ') })
+      return
+    }
     if (props.cluster === cluster) {
       open.value = false
       runtime.reportInfo(
@@ -146,7 +151,10 @@ async function submit(event: Event) {
                   :required="field.required"
                   :min="field.min"
                   :max="field.max"
-                  :readonly="field.name === 'name' && props.initial?.name !== undefined"
+                  :readonly="
+                    (field.name === 'name' || field.immutable) &&
+                    props.initial?.[field.name] !== undefined
+                  "
                   :class="inputClass"
                 />
               </label>
@@ -194,7 +202,9 @@ async function submit(event: Event) {
                 {{
                   busy
                     ? t('Working…')
-                    : definition.fields && props.initial
+                    : definition.fields &&
+                        props.initial &&
+                        !definition.fields.every((field) => field.immutable)
                       ? t('Save changes')
                       : t(definition.label)
                 }}

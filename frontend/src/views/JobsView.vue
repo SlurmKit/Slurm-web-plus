@@ -9,7 +9,7 @@
 <script setup lang="ts">
 import { t } from '@/locales'
 import ManagementAction from '@/components/management/ManagementAction.vue'
-import { onMounted, watch, computed } from 'vue'
+import { onMounted, watch, computed, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import { useRuntimeStore } from '@/stores/runtime'
 import { useClusterDataPoller } from '@/composables/DataPoller'
@@ -47,6 +47,24 @@ const { sortedJobs, lastpage, firstjob, lastjob, jobsPages } = useJobsListPaging
   compareSort: compareJobs
 })
 
+const chosenJobs = ref<number[]>([])
+const canRequeue = computed(() => runtimeStore.hasClusterPermission(cluster, 'jobs-manage'))
+const visibleJobs = computed(() => sortedJobs.value.slice(firstjob.value, lastjob.value))
+const eligibleSelection = computed(() =>
+  visibleJobs.value
+    .filter((job) => chosenJobs.value.includes(job.job_id) && canQueueJob(job))
+    .map((job) => job.job_id)
+)
+
+function canQueueJob(job: SlurmJob) {
+  return job.job_state.some((state) => ['PENDING', 'RUNNING', 'SUSPENDED'].includes(state))
+}
+
+function refreshAfterRequeue() {
+  chosenJobs.value = []
+  poller.setCluster(cluster)
+}
+
 function sortJobs() {
   /*
    * Triggered by sort emit of JobsSorter component to update route and resort
@@ -61,6 +79,7 @@ function sortJobs() {
 watch(
   () => cluster,
   (new_cluster) => {
+    chosenJobs.value = []
     poller.setCluster(new_cluster)
   }
 )
@@ -111,6 +130,18 @@ onMounted(() => {
 
       <div class="mb-4 px-4 sm:px-6 lg:px-8">
         <ManagementAction :cluster="cluster" action="jobSubmit" />
+        <ManagementAction
+          v-if="eligibleSelection.length > 0 && eligibleSelection.length <= 100"
+          :key="eligibleSelection.join(',')"
+          :cluster="cluster"
+          action="jobsRequeue"
+          :initial="{ jobs: eligibleSelection.join(',') }"
+          class="ml-2"
+          @saved="refreshAfterRequeue"
+        />
+        <p v-if="eligibleSelection.length > 100" role="status">
+          {{ t('Select between 1 and 100 jobs') }}
+        </p>
       </div>
       <section aria-labelledby="filter-heading" class="-mx-4 -my-2 sm:-mx-6 lg:-mx-8">
         <h2 id="filter-heading" class="sr-only">{{ t('Filters') }}</h2>
@@ -232,10 +263,18 @@ onMounted(() => {
               <tbody
                 class="divide-y divide-gray-200 text-sm text-gray-500 dark:divide-gray-700 dark:text-gray-300"
               >
-                <tr v-for="job in sortedJobs.slice(firstjob, lastjob)" :key="job.job_id">
+                <tr v-for="job in visibleJobs" :key="job.job_id">
                   <td
                     class="w-0 py-4 pr-3 font-medium whitespace-nowrap text-gray-900 sm:pl-6 lg:pr-5 lg:pl-8 xl:pl-10 dark:text-gray-100"
                   >
+                    <input
+                      v-if="canRequeue && canQueueJob(job)"
+                      v-model="chosenJobs"
+                      :value="job.job_id"
+                      type="checkbox"
+                      class="mr-2 rounded"
+                      :aria-label="t('Select job {id}', { id: job.job_id })"
+                    />
                     {{ job.job_id }}
                   </td>
                   <td class="w-0 px-3 py-4 whitespace-nowrap lg:px-5 xl:px-6">

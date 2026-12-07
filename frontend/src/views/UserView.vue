@@ -175,6 +175,12 @@ function timeLimits(association: SlurmAssociation) {
         </div>
         <div class="ml-auto flex flex-col items-end gap-4">
           <ManagementAction :cluster="cluster" action="userSave" :initial="{ name: user }" />
+          <ManagementAction
+            :cluster="cluster"
+            action="associationAdd"
+            :initial="{ user }"
+            @saved="setCluster(cluster)"
+          />
           <ManagementAction :cluster="cluster" action="userDelete" :target="user" />
           <div class="hidden text-right sm:block">
             <div class="text-4xl font-semibold text-gray-900 dark:text-gray-100">
@@ -228,7 +234,10 @@ function timeLimits(association: SlurmAssociation) {
               >
                 <tr
                   v-for="association in userAssociations"
-                  :key="`${association.account}-${association.user}`"
+                  :key="
+                    association.id ??
+                    `${association.account}-${association.user}-${association.partition ?? ''}`
+                  "
                 >
                   <td class="py-4 pr-3 pl-4 align-top text-gray-900 sm:pl-6 dark:text-gray-100">
                     <div class="space-y-1">
@@ -237,6 +246,29 @@ function timeLimits(association: SlurmAssociation) {
                         :account="association.account"
                         :associations="data ?? []"
                         show-current
+                      />
+                      <p v-if="association.partition">
+                        {{ t('Partition') }} · {{ association.partition }}
+                      </p>
+                      <ManagementAction
+                        :cluster="cluster"
+                        action="associationEdit"
+                        :initial="{
+                          user: association.user,
+                          account: association.account,
+                          partition: association.partition ?? '',
+                          ...(association.default?.qos
+                            ? { default_qos: association.default.qos }
+                            : {})
+                        }"
+                        @saved="setCluster(cluster)"
+                      />
+                      <ManagementAction
+                        v-if="association.id"
+                        :cluster="cluster"
+                        action="associationDelete"
+                        :target="String(association.id)"
+                        @saved="setCluster(cluster)"
                       />
                     </div>
                   </td>

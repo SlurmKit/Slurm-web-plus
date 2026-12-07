@@ -49,7 +49,11 @@ watch(
           {{ t('Advanced reservations defined on cluster') }}
         </p>
       </div>
-      <ManagementAction :cluster="cluster" action="reservationCreate" />
+      <ManagementAction
+        :cluster="cluster"
+        action="reservationCreate"
+        @saved="setCluster(cluster)"
+      />
     </div>
     <ErrorAlert v-if="unable"
       >{{ t('Unable to retrieve reservations from cluster') }}
@@ -137,8 +141,15 @@ watch(
                 <td class="px-3 py-2 text-right">
                   <ManagementAction
                     :cluster="cluster"
+                    action="reservationEdit"
+                    :target="reservation.name"
+                    @saved="setCluster(cluster)"
+                  />
+                  <ManagementAction
+                    :cluster="cluster"
                     action="reservationDelete"
                     :target="reservation.name"
+                    @saved="setCluster(cluster)"
                   />
                 </td>
               </tr>

@@ -226,16 +226,16 @@ export function useGatewayAPI() {
     )
   }
 
-  async function manage(
+  async function manage<Result = { operation: string; job_id?: number; failed_jobs?: string[] }>(
     cluster: string,
     operation: string,
     fields: Record<string, string | number>,
     target?: string
   ) {
-    return await restAPI.post<{ operation: string; job_id?: number }>(
-      `/agents/${cluster}/management/${operation}`,
-      { fields, target }
-    )
+    return await restAPI.post<Result>(`/agents/${cluster}/management/${operation}`, {
+      fields,
+      target
+    })
   }
 
   async function job_cancel(cluster: string, job: number): Promise<JobControlResult> {

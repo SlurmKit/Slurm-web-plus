@@ -53,6 +53,33 @@ describe('ManagementAction', () => {
     expect(wrapper.emitted('saved')).toHaveLength(1)
   })
 
+  test('edits association limits while preserving the selected association identity', async () => {
+    const wrapper = mount(ManagementAction, {
+      props: {
+        cluster: 'cluster-a',
+        action: 'associationEdit',
+        initial: { account: 'research', user: 'alice', partition: 'gpu' }
+      },
+      global: { stubs }
+    })
+    await wrapper.get('button').trigger('click')
+    expect(wrapper.get('input[name="account"]').attributes()).toHaveProperty('readonly')
+    await wrapper.get('input[name="max_jobs"]').setValue('2')
+    await wrapper.get('form').trigger('submit')
+    await flushPromises()
+    expect(mocks.manage).toHaveBeenCalledWith(
+      'cluster-a',
+      'association-save',
+      {
+        account: 'research',
+        user: 'alice',
+        partition: 'gpu',
+        max_jobs: 2
+      },
+      undefined
+    )
+  })
+
   test('does not run destructive action before confirmation', async () => {
     const wrapper = mount(ManagementAction, {
       props: { cluster: 'cluster-a', action: 'nodeDrain', target: 'node11' },
