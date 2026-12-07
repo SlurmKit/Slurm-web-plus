@@ -7,6 +7,7 @@
 -->
 
 <script setup lang="ts">
+import { t } from '@/locales'
 import { onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
@@ -31,5 +32,5 @@ onMounted(() => {
 </script>
 
 <template>
-  <main>Bye!</main>
+  <main>{{ t('Bye!') }}</main>
 </template>

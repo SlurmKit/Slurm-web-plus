@@ -7,6 +7,7 @@
 -->
 
 <script setup lang="ts">
+import { t } from '@/locales'
 import { CheckCircleIcon, XCircleIcon } from '@heroicons/vue/24/outline'
 import { XMarkIcon } from '@heroicons/vue/20/solid'
 import { useRuntimeStore } from '@/stores/runtime'
@@ -45,7 +46,7 @@ const { notification } = defineProps<{ notification: Notification }>()
           @click="runtimeStore.removeNotification(notification)"
           class="focus:ring-slurmweb inline-flex rounded-md bg-white text-gray-400 hover:text-gray-500 focus:ring-2 focus:ring-offset-2 focus:outline-hidden dark:bg-gray-700 hover:dark:text-gray-100"
         >
-          <span class="sr-only">Close</span>
+          <span class="sr-only">{{ t('Close') }}</span>
           <XMarkIcon class="h-5 w-5" aria-hidden="true" />
         </button>
       </div>

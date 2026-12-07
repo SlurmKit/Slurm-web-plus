@@ -7,6 +7,7 @@
 -->
 
 <script setup lang="ts">
+import { t } from '@/locales'
 import JobStatusBadge from '@/components/job/JobStatusBadge.vue'
 
 /*
@@ -138,13 +139,13 @@ const badges = [
                   scope="col"
                   class="py-3.5 pr-3 pl-4 text-left text-sm font-semibold text-gray-900 sm:pl-0"
                 >
-                  Badge
+                  {{ t('Badge') }}
                 </th>
                 <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">
-                  Status
+                  {{ t('Status') }}
                 </th>
                 <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">
-                  Description
+                  {{ t('Description') }}
                 </th>
               </tr>
             </thead>

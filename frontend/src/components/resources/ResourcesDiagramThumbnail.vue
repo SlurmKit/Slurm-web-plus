@@ -7,6 +7,7 @@
 -->
 
 <script setup lang="ts">
+import { t } from '@/locales'
 import { computed, ref, useTemplateRef } from 'vue'
 import type { Ref } from 'vue'
 import { useRouter } from 'vue-router'
@@ -84,7 +85,7 @@ function updateMode(newMode: ResourcesRepresentation) {
         data-testid="resources-thumbnail-mode-nodes"
         @click="updateMode('nodes')"
       >
-        Nodes
+        {{ t('Nodes') }}
       </button>
       <button
         type="button"
@@ -97,7 +98,7 @@ function updateMode(newMode: ResourcesRepresentation) {
         data-testid="resources-thumbnail-mode-cores"
         @click="updateMode('cores')"
       >
-        Cores
+        {{ t('Cores') }}
       </button>
     </span>
     <ResourcesCanvas

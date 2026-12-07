@@ -1,6 +1,7 @@
 <!-- SPDX-License-Identifier: MIT -->
 
 <script setup lang="ts">
+import { t } from '@/locales'
 import { computed, ref, watch } from 'vue'
 import { Dialog, DialogPanel, DialogTitle } from '@headlessui/vue'
 import { useGatewayAPI } from '@/composables/GatewayAPI'
@@ -81,12 +82,14 @@ async function submit(event: Event) {
     if (props.cluster === cluster) {
       open.value = false
       runtime.reportInfo(
-        result.job_id === undefined ? 'Slurm operation completed' : `Job ${result.job_id} submitted`
+        result.job_id === undefined
+          ? t('Slurm operation completed')
+          : t('Job {id} submitted', { id: result.job_id })
       )
       emit('saved')
     }
   } catch (reason) {
-    error.value = reason instanceof Error ? reason.message : 'Slurm operation failed'
+    error.value = reason instanceof Error ? reason.message : t('Slurm operation failed')
   } finally {
     busy.value = false
   }
@@ -106,7 +109,7 @@ async function submit(event: Event) {
     :disabled="busy"
     @click="openDialog"
   >
-    {{ definition.label }}
+    {{ t(definition.label) }}
   </button>
   <Dialog v-if="open && allowed" :open="open" class="relative z-50" @close="closeDialog">
     <div class="fixed inset-0 bg-gray-900/65" aria-hidden="true" />
@@ -115,17 +118,17 @@ async function submit(event: Event) {
         <DialogPanel
           class="w-full max-w-lg rounded-xl bg-white p-6 shadow-xl dark:bg-gray-900 dark:text-gray-100"
         >
-          <DialogTitle class="mb-2 text-lg font-semibold">{{ definition.label }}</DialogTitle>
+          <DialogTitle class="mb-2 text-lg font-semibold">{{ t(definition.label) }}</DialogTitle>
           <p v-if="target || props.initial?.name" class="text-sm text-gray-600 dark:text-gray-300">
             {{ target || props.initial?.name }}
           </p>
           <p v-if="definition.message" class="mt-2 text-sm text-gray-600 dark:text-gray-300">
-            {{ definition.message }}
+            {{ t(definition.message) }}
           </p>
           <form class="mt-4 space-y-4" @submit.prevent="submit">
             <template v-for="field in standard" :key="field.name">
               <label class="block text-sm font-medium">
-                {{ field.label }}
+                {{ t(field.label) }}
                 <textarea
                   v-if="field.type === 'textarea'"
                   :name="field.name"
@@ -152,9 +155,9 @@ async function submit(event: Event) {
               v-if="advanced.length"
               class="rounded-md border border-gray-200 p-3 text-sm dark:border-gray-700"
             >
-              <summary class="cursor-pointer font-medium">Advanced options</summary>
+              <summary class="cursor-pointer font-medium">{{ t('Advanced options') }}</summary>
               <label v-for="field in advanced" :key="field.name" class="mt-3 block">
-                {{ field.label }}
+                {{ t(field.label) }}
                 <input
                   :name="field.name"
                   :type="field.type || 'text'"
@@ -176,7 +179,7 @@ async function submit(event: Event) {
                 :disabled="busy"
                 @click="open = false"
               >
-                Cancel
+                {{ t('Cancel') }}
               </button>
               <button
                 :class="
@@ -190,10 +193,10 @@ async function submit(event: Event) {
               >
                 {{
                   busy
-                    ? 'Working…'
+                    ? t('Working…')
                     : definition.fields && props.initial
-                      ? 'Save changes'
-                      : definition.label
+                      ? t('Save changes')
+                      : t(definition.label)
                 }}
               </button>
             </div>

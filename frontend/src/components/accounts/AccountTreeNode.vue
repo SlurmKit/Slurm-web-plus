@@ -7,6 +7,7 @@
 -->
 
 <script setup lang="ts">
+import { t } from '@/locales'
 import { computed } from 'vue'
 import { RouterLink } from 'vue-router'
 import type { SlurmAccountTreeNode } from '@/composables/gateway/slurm/types'
@@ -98,7 +99,7 @@ function toggle() {
             class="flex h-8 w-8 items-center justify-center rounded-md text-gray-400 transition-colors hover:bg-gray-100 hover:text-gray-600 dark:hover:bg-gray-700 dark:hover:text-gray-300"
             @click="toggle"
           >
-            <span class="sr-only">Toggle {{ node.account }}</span>
+            <span class="sr-only">{{ t('Toggle') }} {{ node.account }}</span>
             <ChevronRightIcon
               v-if="!isExpanded"
               class="h-5 w-5 transition-transform duration-200"

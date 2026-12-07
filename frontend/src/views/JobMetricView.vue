@@ -7,6 +7,7 @@
 -->
 
 <script setup lang="ts">
+import { t } from '@/locales'
 import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import type { LocationQueryRaw } from 'vue-router'
@@ -315,7 +316,7 @@ function navigationClasses(
     <div class="grid grid-cols-[1fr_auto_1fr] items-center gap-4 p-6">
       <div class="min-w-0">
         <h3 class="truncate text-base leading-6 font-semibold text-gray-900 dark:text-gray-100">
-          Job {{ id }}<span v-if="chart"> · {{ title }}</span>
+          {{ t('Job') }} {{ id }}<span v-if="chart"> · {{ title }}</span>
         </h3>
         <p
           v-if="chart"
@@ -381,7 +382,7 @@ function navigationClasses(
           @click="resetZoom()"
         >
           <MagnifyingGlassMinusIcon class="-ml-0.5 h-5 w-5" aria-hidden="true" />
-          Reset zoom
+          {{ t('Reset zoom') }}
         </button>
         <button
           v-if="chart"
@@ -391,16 +392,16 @@ function navigationClasses(
           @click="settingsOpen = true"
         >
           <AdjustmentsHorizontalIcon class="-ml-0.5 h-5 w-5" aria-hidden="true" />
-          Options
+          {{ t('Options') }}
         </button>
         <button
           type="button"
           class="rounded-lg p-2 text-gray-400 hover:bg-gray-100 hover:text-gray-500 dark:text-gray-600 hover:dark:bg-gray-700 hover:dark:text-gray-100"
           data-testid="job-metric-close"
-          title="Close"
+          :title="t('Close')"
           @click="backToJob()"
         >
-          <span class="sr-only">Close</span>
+          <span class="sr-only">{{ t('Close') }}</span>
           <XMarkIcon class="h-6 w-6" />
         </button>
       </div>
@@ -408,16 +409,16 @@ function navigationClasses(
 
     <div v-if="job.unable.value" class="px-6">
       <ErrorAlert
-        >Unable to retrieve job {{ id }} from cluster
+        >{{ t('Unable to retrieve job') }} {{ id }} from cluster
         <span class="font-medium">{{ cluster }}</span></ErrorAlert
       >
     </div>
     <div v-else-if="metrics.unable.value" class="px-6">
-      <ErrorAlert>Unable to retrieve job metrics.</ErrorAlert>
+      <ErrorAlert>{{ t('Unable to retrieve job metrics.') }}</ErrorAlert>
     </div>
     <div v-else-if="!job.loaded.value" class="px-6 text-gray-400">
       <LoadingSpinner :size="5" />
-      Loading job {{ id }}
+      {{ t('Loading job') }} {{ id }}
     </div>
     <div v-else-if="chart" class="flex min-h-0 flex-1 flex-col px-6 pb-6">
       <JobMetricChart

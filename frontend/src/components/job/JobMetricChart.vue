@@ -7,6 +7,7 @@
 -->
 
 <script setup lang="ts">
+import { t } from '@/locales'
 import { computed, ref, toRef, useTemplateRef } from 'vue'
 import { useRouter } from 'vue-router'
 import type { RouteLocationRaw } from 'vue-router'
@@ -114,13 +115,13 @@ useJobMetricLine(
         v-show="!loaded"
         class="h-full w-full object-fill"
         src="/chart_placeholder.svg"
-        alt="Loading chart"
+        :alt="t('Loading chart')"
       />
       <p
         v-show="loaded && empty"
         class="absolute inset-0 flex items-center justify-center text-sm text-gray-400"
       >
-        No data available
+        {{ t('No data available') }}
       </p>
       <canvas v-show="loaded && !empty" ref="chartCanvas"></canvas>
     </div>

@@ -7,6 +7,7 @@
 -->
 
 <script setup lang="ts">
+import { t } from '@/locales'
 import { computed, ref } from 'vue'
 import type { Ref } from 'vue'
 import { useAuthStore } from '@/stores/auth'
@@ -79,7 +80,7 @@ async function submitLogin() {
     <section class="bg-slurmweb-light dark:bg-gray-900">
       <div class="mx-auto flex h-screen flex-col items-center justify-center px-6 py-4 lg:py-0">
         <InfoAlert v-if="authStore.returnUrl !== null" class="mb-4">
-          Please log in to access the requested page.
+          {{ t('Please log in to access the requested page.') }}
         </InfoAlert>
         <div
           class="w-full rounded-lg bg-white shadow-sm sm:max-w-md md:mt-0 xl:p-0 dark:border dark:border-gray-700 dark:bg-gray-800"
@@ -95,7 +96,7 @@ async function submitLogin() {
                 :href="oidcLoginUrl"
                 class="focus:ring-primary-300 dark:bg-slurmweb-dark dark:hover:bg-slurmweb dark:focus:ring-slurmweb-verydark bg-slurmweb hover:bg-slurmweb-dark block w-full rounded-lg px-5 py-2.5 text-center text-sm font-medium text-white focus:ring-4 focus:outline-hidden"
               >
-                Sign in with OpenID
+                {{ t('Sign in with OpenID') }}
               </a>
             </div>
             <form v-else class="space-y-4 md:space-y-6" action="#" @submit.prevent="submitLogin">
@@ -103,7 +104,7 @@ async function submitLogin() {
                 <label
                   for="user"
                   class="mb-2 block text-sm font-medium text-gray-900 dark:text-white"
-                  >Login</label
+                  >{{ t('Login') }}</label
                 >
                 <input
                   name="user"
@@ -111,14 +112,14 @@ async function submitLogin() {
                   v-model="username"
                   class="focus:ring-slurmweb dark:focus:border-slurmweb block w-full rounded-lg border border-gray-300 p-2.5 text-sm text-gray-900 placeholder-gray-300 transition-colors focus:ring-2 focus:outline-hidden dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:placeholder-gray-400"
                   :class="{ 'bg-gray-50': !highlightLogin, 'bg-red-200': highlightLogin }"
-                  placeholder="Username"
+                  :placeholder="t('Username')"
                 />
               </div>
               <div>
                 <label
                   for="password"
                   class="mb-2 block text-sm font-medium text-gray-900 dark:text-white"
-                  >Password</label
+                  >{{ t('Password') }}</label
                 >
                 <input
                   type="password"
@@ -157,9 +158,9 @@ async function submitLogin() {
                       d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
                     ></path>
                   </svg>
-                  Authenticating
+                  {{ t('Authenticating') }}
                 </template>
-                <template v-else> Sign in </template>
+                <template v-else> {{ t('Sign in') }} </template>
               </button>
             </form>
           </div>

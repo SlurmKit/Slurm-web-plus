@@ -7,6 +7,7 @@
 -->
 
 <script setup lang="ts">
+import { t } from '@/locales'
 import { RouterLink } from 'vue-router'
 
 const { entry } = defineProps<{ entry: string }>()
@@ -20,7 +21,9 @@ const tabs = [
 <template>
   <div class="border-b border-gray-200 dark:border-gray-700">
     <div class="sm:flex sm:items-baseline">
-      <h3 class="text-base leading-6 font-semibold text-gray-900 dark:text-gray-100">Settings</h3>
+      <h3 class="text-base leading-6 font-semibold text-gray-900 dark:text-gray-100">
+        {{ t('Settings') }}
+      </h3>
       <div class="mt-4 sm:mt-0 sm:ml-10">
         <nav class="-mb-px flex space-x-8">
           <RouterLink
@@ -34,7 +37,7 @@ const tabs = [
               'border-b-2 px-1 py-4 text-sm font-medium whitespace-nowrap'
             ]"
             :aria-current="entry == tab.name ? 'page' : undefined"
-            >{{ tab.name }}</RouterLink
+            >{{ t(tab.name) }}</RouterLink
           >
         </nav>
       </div>

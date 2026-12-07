@@ -488,7 +488,11 @@ def scheduler_settings():
 @handle_slurmrestd_errors
 def management_operations():
     return jsonify(
-        list(discover_operations(current_app.slurmrestd.management_openapi()))
+        list(
+            discover_operations(
+                current_app.slurmrestd.management_openapi(), include_fields=True
+            )
+        )
     )
 
 

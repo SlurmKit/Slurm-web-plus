@@ -7,6 +7,7 @@
 -->
 
 <script setup lang="ts">
+import { t } from '@/locales'
 import ManagementAction from '@/components/management/ManagementAction.vue'
 import { ref, computed, onMounted, watch } from 'vue'
 import type { Ref } from 'vue'
@@ -203,9 +204,11 @@ onMounted(() => {
 
       <div class="mx-auto flex items-center justify-between px-4 py-16 sm:px-6 lg:px-8">
         <div>
-          <h1 class="text-3xl font-bold tracking-tight text-gray-900 dark:text-gray-100">Nodes</h1>
+          <h1 class="text-3xl font-bold tracking-tight text-gray-900 dark:text-gray-100">
+            {{ t('Nodes') }}
+          </h1>
           <p class="mt-4 max-w-xl text-sm text-gray-700 dark:text-gray-300">
-            State of nodes on cluster
+            {{ t('State of nodes on cluster') }}
           </p>
         </div>
         <div v-if="loaded" class="mt-4 text-right text-gray-600 dark:text-gray-300">
@@ -231,7 +234,7 @@ onMounted(() => {
         <ManagementAction :cluster="cluster" action="partitionDelete" />
       </div>
       <ErrorAlert v-if="unable"
-        >Unable to retrieve nodes from cluster
+        >{{ t('Unable to retrieve nodes from cluster') }}
         <span class="font-medium">{{ cluster }}</span></ErrorAlert
       >
       <div v-else class="mt-8 flow-root">
@@ -241,14 +244,14 @@ onMounted(() => {
               <thead>
                 <tr class="text-sm font-semibold text-gray-900 dark:text-gray-200">
                   <th scope="col" colspan="2" class="w-12 py-3.5 pr-3 text-left sm:pl-6 lg:pl-8">
-                    Nodename
+                    {{ t('Nodename') }}
                   </th>
-                  <th scope="col" class="w-12 px-3 py-3.5 text-left">State</th>
-                  <th scope="col" class="w-12 px-3 py-3.5 text-left">Allocation</th>
+                  <th scope="col" class="w-12 px-3 py-3.5 text-left">{{ t('State') }}</th>
+                  <th scope="col" class="w-12 px-3 py-3.5 text-left">{{ t('Allocation') }}</th>
                   <th scope="col" class="px-3 py-3.5 text-left">CPU</th>
-                  <th scope="col" class="px-3 py-3.5 text-left">Memory</th>
+                  <th scope="col" class="px-3 py-3.5 text-left">{{ t('Memory') }}</th>
                   <th scope="col" class="px-3 py-3.5 text-left">GPU</th>
-                  <th scope="col" class="px-3 py-3.5 text-left">Partitions</th>
+                  <th scope="col" class="px-3 py-3.5 text-left">{{ t('Partitions') }}</th>
                 </tr>
               </thead>
               <tbody
@@ -262,7 +265,7 @@ onMounted(() => {
                         class="-mr-2 flex h-10 w-10 items-center justify-center rounded-md p-2 text-gray-400"
                         @click="foldedNodesShow[node.name] = !foldedNodesShow[node.name]"
                       >
-                        <span class="sr-only">Toggle folded nodes {{ node.name }}</span>
+                        <span class="sr-only">{{ t('Toggle folded nodes') }} {{ node.name }}</span>
                         <ChevronRightIcon
                           class="h-6 w-6"
                           aria-hidden="true"
@@ -290,7 +293,7 @@ onMounted(() => {
                         @click="foldedNodesShow[node.name] = !foldedNodesShow[node.name]"
                         class="hover:font-bold"
                       >
-                        <span class="sr-only">Toggle folded nodes {{ node.name }}</span>
+                        <span class="sr-only">{{ t('Toggle folded nodes') }} {{ node.name }}</span>
                         <span class="font-mono text-gray-900 dark:text-gray-100">{{
                           node.name
                         }}</span>

@@ -7,6 +7,7 @@
 -->
 
 <script setup lang="ts">
+import { t } from '@/locales'
 import { watch } from 'vue'
 import { useClusterDataPoller } from '@/composables/DataPoller'
 import useDoughnutChart from '@/composables/charts/Doughnut'
@@ -75,10 +76,12 @@ function hit_rate_key(key: string, value: number): string {
 
 <template>
   <div class="align-center mt-8 mb-16 grid grid-cols-1 md:grid-cols-3">
-    <ErrorAlert v-if="unable" class="mt-4">Unable to retrieve cache statistics.</ErrorAlert>
+    <ErrorAlert v-if="unable" class="mt-4">{{
+      t('Unable to retrieve cache statistics.')
+    }}</ErrorAlert>
     <div v-else-if="!loaded">
       <LoadingSpinner :size="5" />
-      Loading statistics…
+      {{ t('Loading statistics…') }}
     </div>
     <div v-else-if="data" class="flow-root md:col-span-2">
       <div class="-mx-4 -my-2 overflow-x-auto sm:-mx-6 lg:-mx-8">
@@ -88,11 +91,11 @@ function hit_rate_key(key: string, value: number): string {
               <tr
                 class="divide-x divide-gray-200 text-sm font-semibold text-gray-900 dark:divide-gray-500 dark:text-gray-200"
               >
-                <th scope="col" class="py-3.5 pr-4 pl-4 text-left sm:pl-0">Name</th>
-                <th scope="col" class="px-4 py-3.5 text-left">Hit</th>
-                <th scope="col" class="px-4 py-3.5 text-left">Miss</th>
-                <th scope="col" class="px-4 py-3.5 text-left">Total</th>
-                <th scope="col" class="py-3.5 pr-4 pl-4 text-left">Hit rate</th>
+                <th scope="col" class="py-3.5 pr-4 pl-4 text-left sm:pl-0">{{ t('Name') }}</th>
+                <th scope="col" class="px-4 py-3.5 text-left">{{ t('Hit') }}</th>
+                <th scope="col" class="px-4 py-3.5 text-left">{{ t('Miss') }}</th>
+                <th scope="col" class="px-4 py-3.5 text-left">{{ t('Total') }}</th>
+                <th scope="col" class="py-3.5 pr-4 pl-4 text-left">{{ t('Hit rate') }}</th>
               </tr>
             </thead>
             <tbody class="divide-y divide-gray-200 dark:divide-gray-500">
@@ -125,7 +128,7 @@ function hit_rate_key(key: string, value: number): string {
                 <td
                   class="py-4 pr-4 pl-4 text-sm font-medium whitespace-nowrap text-gray-900 sm:pl-0 dark:text-gray-200"
                 >
-                  Total
+                  {{ t('Total') }}
                 </td>
                 <td class="p-4 text-sm whitespace-nowrap text-gray-500 dark:text-gray-400">
                   {{ data.hit.total }}
@@ -156,7 +159,7 @@ function hit_rate_key(key: string, value: number): string {
               @click="resetCache(cluster.name)"
             >
               <ArrowPathIcon class="h-5 w-5" aria-hidden="true" />
-              Reset statistics
+              {{ t('Reset statistics') }}
             </button>
           </div>
         </div>

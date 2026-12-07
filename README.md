@@ -78,6 +78,27 @@ Set `SLURMWEB_AGENT_IMAGE` and `SLURMWEB_GATEWAY_IMAGE` to the references from t
 Release and follow the configuration steps in `containers/compose.yaml`. The
 workflow publishes images for `linux/amd64`.
 
+### Languages and advanced Slurm operations
+
+Use the language selector to switch between English and Simplified Chinese.
+Slurm-web remembers the selection in the browser. Resource names and text
+returned by Slurm REST are shown as provided by the cluster.
+
+Common management actions are available on the Jobs, Resources, QoS,
+Reservations, Accounts and Scheduling pages. Use **Scheduling → Advanced Slurm
+operations** for other operations. The page reads the connected Agent's Slurm
+REST OpenAPI catalog, defaults to the newest advertised API version, and builds
+forms for path arguments, query parameters and JSON request fields. Use **Raw
+JSON** for nested requests and payloads that need the exact Slurm schema.
+The complete list depends on which Slurm REST plugins and versions the cluster
+advertises.
+
+To enable advanced operations, add `slurm-api-manage` to an existing trusted
+administrator role in the Agent's `policy.ini`. These operations run with
+that Agent's Slurm REST credential. Named management buttons use their own
+permissions. For example, `jobs-manage` allows editing a job's Nice and Site
+under **Edit job settings → Advanced options**.
+
 ## Documentation
 
 The [full documentation](https://docs.rackslab.io/slurm-web/) of Slurm-web is

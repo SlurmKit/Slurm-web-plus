@@ -7,6 +7,7 @@
 -->
 
 <script setup lang="ts">
+import { t } from '@/locales'
 import ManagementAction from '@/components/management/ManagementAction.vue'
 import { computed, ref, watch } from 'vue'
 import ClusterMainLayout from '@/components/ClusterMainLayout.vue'
@@ -163,13 +164,15 @@ watch(
   <ClusterMainLayout menu-entry="accounts" :cluster="cluster" :breadcrumb="[{ title: 'Accounts' }]">
     <div class="mx-auto flex items-center justify-between">
       <div class="px-4 py-16 sm:px-6 lg:px-8">
-        <h1 class="text-3xl font-bold tracking-tight text-gray-900 dark:text-gray-100">Accounts</h1>
+        <h1 class="text-3xl font-bold tracking-tight text-gray-900 dark:text-gray-100">
+          {{ t('Accounts') }}
+        </h1>
         <div class="mt-3">
           <ManagementAction :cluster="cluster" action="accountCreate" />
           <ManagementAction :cluster="cluster" action="userSave" />
         </div>
         <p class="mt-4 max-w-xl text-sm font-light text-gray-600 dark:text-gray-300">
-          Accounts defined on cluster
+          {{ t('Accounts defined on cluster') }}
         </p>
       </div>
       <div v-if="loaded" class="mt-4 text-right text-gray-600 dark:text-gray-300">
@@ -183,15 +186,16 @@ watch(
       </div>
     </div>
     <ErrorAlert v-if="unable"
-      >Unable to retrieve associations from cluster
+      >{{ t('Unable to retrieve associations from cluster') }}
       <span class="font-medium">{{ cluster }}</span></ErrorAlert
     >
     <div v-else-if="!loaded" class="mt-6 text-gray-400 dark:text-gray-500">
       <LoadingSpinner :size="5" />
-      Loading accounts…
+      {{ t('Loading accounts…') }}
     </div>
     <InfoAlert v-else-if="data?.length == 0"
-      >No association defined on cluster <span class="font-medium">{{ cluster }}</span></InfoAlert
+      >{{ t('No association defined on cluster') }}
+      <span class="font-medium">{{ cluster }}</span></InfoAlert
     >
     <div v-else class="mt-8 flow-root">
       <div class="-mx-4 sm:-mx-6 lg:-mx-8">

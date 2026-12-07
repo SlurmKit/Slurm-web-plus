@@ -7,6 +7,7 @@
 -->
 
 <script setup lang="ts">
+import { t } from '@/locales'
 import SettingsTabs from '@/components/settings/SettingsTabs.vue'
 import SettingsHeader from '@/components/settings/SettingsHeader.vue'
 import { useRuntimeStore } from '@/stores/runtime'
@@ -17,16 +18,16 @@ const runtimeStore = useRuntimeStore()
 <template>
   <SettingsTabs entry="Errors" />
   <div class="px-4 pt-16 sm:px-6 lg:px-8">
-    <SettingsHeader title="Errors" description="List of errors triggered by application." />
+    <SettingsHeader :title="t('Errors')" description="List of errors triggered by application." />
     <div class="mt-8 flow-root">
       <div class="-mx-4 -my-2 overflow-x-auto sm:-mx-6 lg:-mx-8">
         <div class="inline-block min-w-full py-2 align-middle sm:px-6 lg:px-8">
           <table class="min-w-full divide-y divide-gray-300 dark:divide-gray-700">
             <thead>
               <tr class="text-sm font-semibold text-gray-900 dark:text-gray-100">
-                <th scope="col" class="py-3.5 pr-3 pl-4 text-left sm:pl-3">Timestamp</th>
-                <th scope="col" class="px-3 py-3.5 text-left">Route</th>
-                <th scope="col" class="px-3 py-3.5 text-left">Message</th>
+                <th scope="col" class="py-3.5 pr-3 pl-4 text-left sm:pl-3">{{ t('Timestamp') }}</th>
+                <th scope="col" class="px-3 py-3.5 text-left">{{ t('Route') }}</th>
+                <th scope="col" class="px-3 py-3.5 text-left">{{ t('Message') }}</th>
               </tr>
             </thead>
             <tbody class="text-sm">

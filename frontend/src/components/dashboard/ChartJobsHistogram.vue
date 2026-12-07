@@ -7,6 +7,7 @@
 -->
 
 <script setup lang="ts">
+import { t } from '@/locales'
 import { useTemplateRef, watch } from 'vue'
 import { useLiveHistogram } from '@/composables/charts/LiveHistogram'
 import { useRuntimeStore } from '@/stores/runtime'
@@ -85,17 +86,17 @@ watch(
   <div
     class="border-b border-gray-200 pt-16 pb-5 sm:flex sm:items-center sm:justify-between dark:border-gray-700"
   >
-    <h3 class="text-base font-semibold text-gray-900 dark:text-gray-200">Jobs Queue</h3>
+    <h3 class="text-base font-semibold text-gray-900 dark:text-gray-200">{{ t('Jobs Queue') }}</h3>
   </div>
-  <ErrorAlert v-if="liveChart.metrics.unable.value" class="mt-4"
-    >Unable to retrieve jobs metrics.</ErrorAlert
-  >
+  <ErrorAlert v-if="liveChart.metrics.unable.value" class="mt-4">{{
+    t('Unable to retrieve jobs metrics.')
+  }}</ErrorAlert>
   <div v-else class="h-96 w-full">
     <img
       v-show="!liveChart.metrics.loaded.value"
       class="h-full object-fill"
       src="/chart_placeholder.svg"
-      alt="Loading chart"
+      :alt="t('Loading chart')"
     />
     <canvas v-show="liveChart.metrics.loaded.value" ref="chartCanvas"></canvas>
   </div>

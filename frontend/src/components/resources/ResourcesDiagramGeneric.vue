@@ -7,6 +7,7 @@
 -->
 
 <script setup lang="ts">
+import { t } from '@/locales'
 import { computed, defineAsyncComponent, onMounted, watch } from 'vue'
 import type { Ref } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
@@ -90,23 +91,23 @@ onMounted(() => {
   <div class="relative flex min-h-screen min-w-full flex-col bg-white dark:bg-gray-900">
     <div class="flex items-center justify-between p-6">
       <h3 class="text-base leading-6 font-semibold text-gray-900 dark:text-gray-100">
-        Cluster {{ cluster }}
+        {{ t('Cluster') }} {{ cluster }}
       </h3>
       <ResourcesDiagramNavigation :cluster="cluster" :current-view="mode" :layout="layout" />
       <button
         type="button"
         class="rounded-lg p-2 text-gray-400 hover:bg-gray-100 hover:text-gray-500 dark:text-gray-600 hover:dark:bg-gray-700 hover:dark:text-gray-100"
         @click="router.push({ name: 'resources', params: { cluster } })"
-        title="Close"
+        :title="t('Close')"
       >
-        <span class="sr-only">Close</span>
+        <span class="sr-only">{{ t('Close') }}</span>
         <XMarkIcon class="h-6 w-6" />
       </button>
     </div>
 
     <div v-if="unable" class="px-6">
       <ErrorAlert class="mt-4"
-        >Unable to retrieve nodes from cluster
+        >{{ t('Unable to retrieve nodes from cluster') }}
         <span class="font-medium">{{ cluster }}</span></ErrorAlert
       >
     </div>

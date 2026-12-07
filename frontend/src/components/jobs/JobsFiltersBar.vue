@@ -7,6 +7,7 @@
 -->
 
 <script setup lang="ts">
+import { t } from '@/locales'
 import type { FunctionalComponent } from 'vue'
 import { useRuntimeStore } from '@/stores/runtime'
 import type { JobsViewFilters } from '@/stores/runtime/jobs'
@@ -105,7 +106,7 @@ const activeFiltersGroups: Array<{
     <div class="mx-auto px-4 py-3 sm:flex sm:items-center sm:px-6 lg:px-8">
       <h3 class="text-sm font-medium text-gray-500">
         <FunnelIcon class="mr-1 h-4 w-4" />
-        <span class="sr-only">Filters active</span>
+        <span class="sr-only">{{ t('Filters active') }}</span>
       </h3>
 
       <div aria-hidden="true" class="hidden h-5 w-px bg-gray-300 sm:ml-4 sm:block" />
@@ -132,7 +133,9 @@ const activeFiltersGroups: Array<{
                 @click="activeFilterGroup.removeCallback.call(runtimeStore.jobs, activeFilter)"
               >
                 <span class="sr-only"
-                  >Remove filter for {{ activeFilterGroup.group }}:{{ activeFilter }}</span
+                  >{{ t('Remove filter for') }} {{ activeFilterGroup.group }}:{{
+                    activeFilter
+                  }}</span
                 >
                 <svg class="h-2 w-2" stroke="currentColor" fill="none" viewBox="0 0 8 8">
                   <path stroke-linecap="round" stroke-width="1.5" d="M1 1l6 6m0-6L1 7" />

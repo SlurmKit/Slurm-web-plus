@@ -7,6 +7,7 @@
 -->
 
 <script setup lang="ts">
+import { t } from '@/locales'
 import ManagementAction from '@/components/management/ManagementAction.vue'
 import { computed, watch } from 'vue'
 import { RouterLink, useRouter } from 'vue-router'
@@ -136,7 +137,10 @@ function timeLimits(association: SlurmAssociation) {
   <ClusterMainLayout
     menu-entry="accounts"
     :cluster="cluster"
-    :breadcrumb="[{ title: 'Accounts', routeName: 'accounts' }, { title: `User ${user}` }]"
+    :breadcrumb="[
+      { title: 'Accounts', routeName: 'accounts' },
+      { title: t('User {name}', { name: user }) }
+    ]"
   >
     <button
       @click="router.push({ name: 'accounts', params: { cluster } })"
@@ -144,28 +148,29 @@ function timeLimits(association: SlurmAssociation) {
       class="bg-slurmweb dark:bg-slurmweb-verydark hover:bg-slurmweb-dark focus-visible:outline-slurmweb-dark mt-8 mb-16 inline-flex items-center gap-x-2 rounded-md px-3.5 py-2.5 text-sm font-semibold text-white shadow-xs focus-visible:outline-2 focus-visible:outline-offset-2"
     >
       <ChevronLeftIcon class="-ml-0.5 h-5 w-5" aria-hidden="true" />
-      Back to accounts
+      {{ t('Back to accounts') }}
     </button>
 
     <ErrorAlert v-if="unable" class="mt-6">
-      Unable to retrieve associations for cluster
+      {{ t('Unable to retrieve associations for cluster') }}
       <span class="font-medium">{{ cluster }}</span>
     </ErrorAlert>
     <div v-else-if="!loaded" class="mt-6 text-gray-400 dark:text-gray-500">
       <LoadingSpinner :size="5" />
-      Loading user details...
+      {{ t('Loading user details...') }}
     </div>
     <InfoAlert v-else-if="!knownUser" class="mt-6">
-      User <span class="font-semibold">{{ user }}</span> has no associations on this cluster.
+      {{ t('User') }} <span class="font-semibold">{{ user }}</span> has no associations on this
+      cluster.
     </InfoAlert>
     <div v-else>
       <div id="user-heading" class="flex flex-wrap items-start justify-between gap-4">
         <div class="px-4 pb-8 sm:px-0">
           <h3 class="text-base leading-7 font-semibold text-gray-900 dark:text-gray-100">
-            User {{ user }}
+            {{ t('User') }} {{ user }}
           </h3>
           <p class="mt-1 max-w-2xl text-sm leading-6 text-gray-500 dark:text-gray-300">
-            Detailed view of every account association configured for this user.
+            {{ t('Detailed view of every account association configured for this user.') }}
           </p>
         </div>
         <div class="ml-auto flex flex-col items-end gap-4">
@@ -184,7 +189,7 @@ function timeLimits(association: SlurmAssociation) {
             :to="{ name: 'jobs', params: { cluster }, query: { users: user } }"
             class="bg-slurmweb dark:bg-slurmweb-verydark hover:bg-slurmweb-dark focus-visible:outline-slurmweb-dark inline-flex items-center gap-x-2 rounded-md px-3.5 py-2.5 text-sm font-semibold text-white shadow-xs focus-visible:outline-2 focus-visible:outline-offset-2"
           >
-            View jobs
+            {{ t('View jobs') }}
           </RouterLink>
         </div>
       </div>
@@ -199,22 +204,22 @@ function timeLimits(association: SlurmAssociation) {
                     scope="col"
                     class="py-3.5 pr-3 pl-6 text-left align-top lg:min-w-[220px] lg:pl-8"
                   >
-                    Account
+                    {{ t('Account') }}
                   </th>
                   <th scope="col" class="hidden w-72 px-3 py-3.5 text-left sm:table-cell">
-                    Job limits
+                    {{ t('Job limits') }}
                   </th>
                   <th scope="col" class="hidden w-72 px-3 py-3.5 text-left lg:table-cell">
-                    Resource limits
+                    {{ t('Resource limits') }}
                   </th>
                   <th scope="col" class="hidden w-72 px-3 py-3.5 text-left md:table-cell">
-                    Time limits
+                    {{ t('Time limits') }}
                   </th>
                   <th
                     scope="col"
                     class="hidden w-48 px-3 py-3.5 text-left align-top 2xl:table-cell"
                   >
-                    QOS
+                    {{ t('QOS') }}
                   </th>
                 </tr>
               </thead>

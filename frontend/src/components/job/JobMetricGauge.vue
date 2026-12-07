@@ -7,6 +7,7 @@
 -->
 
 <script setup lang="ts">
+import { t } from '@/locales'
 import { computed } from 'vue'
 
 /* Half circle gauge of a percentage, with optional secondary value (eg. average
@@ -90,7 +91,7 @@ function formatPercent(percent: number): string {
       />
       <template v-else-if="value === null">
         <span class="text-xl font-semibold text-gray-400 dark:text-gray-500">–</span>
-        <span class="text-xs text-gray-400 dark:text-gray-500">No data</span>
+        <span class="text-xs text-gray-400 dark:text-gray-500">{{ t('No data') }}</span>
       </template>
       <template v-else>
         <span

@@ -7,6 +7,7 @@
 -->
 
 <script setup lang="ts">
+import { t } from '@/locales'
 import { computed } from 'vue'
 import { Menu, MenuButton, MenuItem, MenuItems } from '@headlessui/vue'
 import { ChevronDownIcon, BarsArrowDownIcon, BarsArrowUpIcon } from '@heroicons/vue/20/solid'
@@ -76,7 +77,7 @@ function triggerSortOrder() {
       type="button"
       class="relative inline-flex items-center rounded-l-md bg-white px-2 py-1 text-sm font-semibold text-gray-600 ring-1 ring-gray-300 ring-inset hover:bg-gray-50 focus:z-10 dark:bg-gray-800 dark:text-gray-200 dark:ring-gray-700 hover:dark:bg-gray-700"
     >
-      <span class="sr-only">Order</span>
+      <span class="sr-only">{{ t('Order') }}</span>
       <BarsArrowDownIcon v-if="selectedOrder === 'asc'" class="size-4" />
       <BarsArrowUpIcon v-else class="size-4" />
     </button>
@@ -84,7 +85,7 @@ function triggerSortOrder() {
       <MenuButton
         class="relative inline-flex items-center rounded-r-md bg-white px-2 py-2 text-sm text-gray-600 ring-1 ring-gray-300 ring-inset hover:bg-gray-50 focus:z-10 dark:bg-gray-800 dark:text-gray-200 dark:ring-gray-700 hover:dark:bg-gray-700"
       >
-        Sort
+        {{ t('Sort') }}
         <ChevronDownIcon class="size-5" aria-hidden="true" />
       </MenuButton>
       <transition

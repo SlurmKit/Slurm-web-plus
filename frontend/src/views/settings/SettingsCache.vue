@@ -7,6 +7,7 @@
 -->
 
 <script setup lang="ts">
+import { t } from '@/locales'
 import SettingsTabs from '@/components/settings/SettingsTabs.vue'
 import SettingsHeader from '@/components/settings/SettingsHeader.vue'
 import { useRuntimeStore } from '@/stores/runtime'
@@ -19,20 +20,25 @@ const runtimeStore = useRuntimeStore()
 <template>
   <SettingsTabs entry="Cache" />
   <div class="px-4 pt-16 sm:px-6 lg:px-8">
-    <SettingsHeader title="Cache Service" description="Cache service information and metrics." />
+    <SettingsHeader
+      :title="t('Cache Service')"
+      description="Cache service information and metrics."
+    />
     <div class="mt-8 flow-root">
       <div class="-mx-4 -my-2 overflow-x-auto sm:-mx-6 lg:-mx-8">
         <template v-for="cluster in runtimeStore.availableClusters" :key="cluster.name">
           <div class="min-w-full py-2 align-middle sm:px-6 lg:px-8">
             <div class="border-b border-gray-200 pb-5 dark:border-gray-600">
               <h3 class="text-base font-semibold text-gray-900 dark:text-gray-100">
-                Cluster {{ cluster.name }}
+                {{ t('Cluster') }} {{ cluster.name }}
               </h3>
             </div>
-            <InfoAlert v-if="!runtimeStore.hasClusterPermission(cluster.name, 'cache-view')"
-              >No permission to get cache information on this cluster.</InfoAlert
-            >
-            <InfoAlert v-else-if="!cluster.cache">Cache is disabled on this cluster.</InfoAlert>
+            <InfoAlert v-if="!runtimeStore.hasClusterPermission(cluster.name, 'cache-view')">{{
+              t('No permission to get cache information on this cluster.')
+            }}</InfoAlert>
+            <InfoAlert v-else-if="!cluster.cache">{{
+              t('Cache is disabled on this cluster.')
+            }}</InfoAlert>
             <template v-else>
               <SettingsCacheStatistics :cluster="cluster" />
               <SettingsCacheMetrics v-if="cluster.metrics.builtin" :cluster="cluster" />

@@ -6,6 +6,7 @@
   SPDX-License-Identifier: MIT
 -->
 <script setup lang="ts">
+import { t } from '@/locales'
 import { onMounted, onUnmounted, ref, useTemplateRef, watch, nextTick } from 'vue'
 import type { Ref } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
@@ -665,7 +666,7 @@ onUnmounted(() => {
         ></div>
       </aside>
 
-      <canvas v-show="!racksLoading" ref="canvas">Cluster canvas</canvas>
+      <canvas v-show="!racksLoading" ref="canvas">{{ t('Cluster canvas') }}</canvas>
     </template>
   </div>
 </template>

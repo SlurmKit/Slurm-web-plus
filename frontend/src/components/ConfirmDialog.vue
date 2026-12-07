@@ -7,6 +7,7 @@
 -->
 
 <script setup lang="ts">
+import { t } from '@/locales'
 import { Dialog, DialogPanel, DialogTitle, TransitionChild, TransitionRoot } from '@headlessui/vue'
 import { ExclamationTriangleIcon } from '@heroicons/vue/24/outline'
 
@@ -93,7 +94,7 @@ const emit = defineEmits<{
                   class="close-button focus:ring-slurmweb focus:dark:ring-slurmweb-dark mt-3 inline-flex w-full justify-center rounded-md bg-white px-3 py-2 text-sm font-semibold text-gray-900 shadow-xs ring-1 ring-gray-300 ring-inset hover:bg-gray-50 focus:ring-2 focus:outline-hidden sm:mt-0 sm:w-auto dark:bg-gray-800 dark:text-gray-100 dark:ring-gray-700 hover:dark:bg-gray-700"
                   @click="emit('close')"
                 >
-                  Close
+                  {{ t('Close') }}
                 </button>
               </div>
             </DialogPanel>

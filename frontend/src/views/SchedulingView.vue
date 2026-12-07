@@ -7,6 +7,7 @@
 -->
 
 <script setup lang="ts">
+import { t } from '@/locales'
 import SchedulerSettings from '@/components/management/SchedulerSettings.vue'
 import AdvancedOperations from '@/components/management/AdvancedOperations.vue'
 import { ref, computed, watch } from 'vue'
@@ -80,19 +81,20 @@ watch(
     <div>
       <div class="px-4 py-16 sm:px-6 lg:px-8">
         <h1 class="text-3xl font-bold tracking-tight text-gray-900 dark:text-gray-100">
-          Scheduling
+          {{ t('Scheduling') }}
         </h1>
         <p class="mt-4 max-w-3xl text-sm font-light text-gray-600 dark:text-gray-300">
-          Statistics of Slurm controller and schedulers<template v-if="statisticsSince">
+          {{ t('Statistics of Slurm controller and schedulers')
+          }}<template v-if="statisticsSince">
             since
             <span id="statistics-since" class="font-medium">{{ statisticsSince }}</span></template
-          >. Counters are reset every day at midnight UTC.
+          >{{ t('. Counters are reset every day at midnight UTC.') }}
         </p>
       </div>
       <SchedulerSettings :key="cluster" :cluster="cluster" class="mb-6" />
       <AdvancedOperations :key="cluster" :cluster="cluster" class="mb-6" />
       <ErrorAlert v-if="unable"
-        >Unable to retrieve scheduling statistics from cluster
+        >{{ t('Unable to retrieve scheduling statistics from cluster') }}
         <span class="font-medium">{{ cluster }}</span></ErrorAlert
       >
       <div v-else class="space-y-10 pb-10">
@@ -121,23 +123,26 @@ watch(
         </section>
         <section id="section-exit">
           <h2 class="text-lg font-semibold text-gray-900 dark:text-gray-100">
-            Scheduling cycles exit reasons
+            {{ t('Scheduling cycles exit reasons') }}
           </h2>
           <p class="mt-1 mb-4 max-w-3xl text-sm text-gray-500 dark:text-gray-400">
-            Number of scheduling cycles ended for each reason since last statistics reset. Cycles
-            frequently ended by limits may indicate scheduler parameters need tuning.
+            {{
+              t(
+                'Number of scheduling cycles ended for each reason since last statistics reset. Cycles frequently ended by limits may indicate scheduler parameters need tuning.'
+              )
+            }}
           </p>
           <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
             <SchedulingExitReasons
               id="exit-main"
-              title="Main scheduler"
+              :title="t('Main scheduler')"
               :reasons="scheduleExitReasons"
               :counters="loaded && data ? data.schedule_exit : undefined"
               :previous="comparablePrevious?.schedule_exit"
             />
             <SchedulingExitReasons
               id="exit-backfill"
-              title="Backfill scheduler"
+              :title="t('Backfill scheduler')"
               :reasons="backfillExitReasons"
               :counters="loaded && data ? data.bf_exit : undefined"
               :previous="comparablePrevious?.bf_exit"

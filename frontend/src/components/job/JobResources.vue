@@ -7,6 +7,7 @@
 -->
 
 <script setup lang="ts">
+import { t } from '@/locales'
 import { getMBHumanUnit } from '@/composables/gateway/slurm/sizes'
 import type { SlurmTRES } from '@/composables/gateway/slurm/types'
 import { extractSlurmTRESResources } from '@/composables/gateway/slurm/tres'
@@ -29,7 +30,8 @@ const resources = extractSlurmTRESResources(tres)
     <ul>
       <li>
         <span class="inline-flex"
-          ><ServerIcon class="mr-0.5 h-5 w-5" aria-hidden="true" />Nodes: {{ resources.node }}</span
+          ><ServerIcon class="mr-0.5 h-5 w-5" aria-hidden="true" />{{ t('Nodes:') }}
+          {{ resources.node }}</span
         >
       </li>
       <li>
@@ -39,7 +41,7 @@ const resources = extractSlurmTRESResources(tres)
       </li>
       <li>
         <span class="inline-flex"
-          ><TableCellsIcon class="mr-0.5 h-5 w-5" aria-hidden="true" />Memory:
+          ><TableCellsIcon class="mr-0.5 h-5 w-5" aria-hidden="true" />{{ t('Memory:') }}
           {{ getMBHumanUnit(resources.memory) }}</span
         >
       </li>

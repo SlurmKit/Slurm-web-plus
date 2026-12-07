@@ -7,6 +7,7 @@
 -->
 
 <script setup lang="ts">
+import { t } from '@/locales'
 import ManagementAction from '@/components/management/ManagementAction.vue'
 import { computed, watch } from 'vue'
 import { RouterLink, useRouter } from 'vue-router'
@@ -262,28 +263,29 @@ function hasDifferentQos(userAssoc: SlurmAssociation): boolean {
       class="bg-slurmweb dark:bg-slurmweb-verydark hover:bg-slurmweb-dark focus-visible:outline-slurmweb-dark mt-8 mb-16 inline-flex items-center gap-x-2 rounded-md px-3.5 py-2.5 text-sm font-semibold text-white shadow-xs focus-visible:outline-2 focus-visible:outline-offset-2"
     >
       <ChevronLeftIcon class="-ml-0.5 h-5 w-5" aria-hidden="true" />
-      Back to accounts
+      {{ t('Back to accounts') }}
     </button>
 
     <ErrorAlert v-if="unable" class="mt-6">
-      Unable to retrieve associations for cluster
+      {{ t('Unable to retrieve associations for cluster') }}
       <span class="font-medium">{{ cluster }}</span>
     </ErrorAlert>
     <div v-else-if="!loaded" class="mt-6 text-gray-400 dark:text-gray-500">
       <LoadingSpinner :size="5" />
-      Loading account details...
+      {{ t('Loading account details...') }}
     </div>
     <InfoAlert v-else-if="!accountKnown" class="mt-6">
-      Account <span class="font-semibold">{{ account }}</span> does not exist on this cluster.
+      {{ t('Account') }} <span class="font-semibold">{{ account }}</span> does not exist on this
+      cluster.
     </InfoAlert>
     <div v-else-if="accountAssociation" id="account-heading">
       <div class="flex flex-wrap items-start justify-between gap-4">
         <div class="px-4 pb-8 sm:px-0">
           <h3 class="text-base leading-7 font-semibold text-gray-900 dark:text-gray-100">
-            Account {{ account }}
+            {{ t('Account') }} {{ account }}
           </h3>
           <p class="mt-1 max-w-2xl text-sm leading-6 text-gray-500 dark:text-gray-300">
-            Account information, limits, and user associations.
+            {{ t('Account information, limits, and user associations.') }}
           </p>
         </div>
         <ManagementAction :cluster="cluster" action="accountDelete" :target="account" />
@@ -291,7 +293,7 @@ function hasDifferentQos(userAssoc: SlurmAssociation): boolean {
           :to="{ name: 'jobs', params: { cluster }, query: { accounts: account } }"
           class="bg-slurmweb dark:bg-slurmweb-verydark hover:bg-slurmweb-dark focus-visible:outline-slurmweb-dark inline-flex items-center gap-x-2 rounded-md px-3.5 py-2.5 text-sm font-semibold text-white shadow-xs focus-visible:outline-2 focus-visible:outline-offset-2"
         >
-          View jobs
+          {{ t('View jobs') }}
         </RouterLink>
       </div>
       <div class="flex flex-wrap">
@@ -301,7 +303,7 @@ function hasDifferentQos(userAssoc: SlurmAssociation): boolean {
               <!-- Parent accounts breadcrumb -->
               <div id="parents" class="px-4 py-2 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-0">
                 <dt class="text-sm leading-6 font-medium text-gray-900 dark:text-gray-100">
-                  Parent accounts
+                  {{ t('Parent accounts') }}
                 </dt>
                 <dd
                   class="mt-1 text-sm leading-6 text-gray-700 sm:col-span-2 sm:mt-0 dark:text-gray-300"
@@ -317,7 +319,7 @@ function hasDifferentQos(userAssoc: SlurmAssociation): boolean {
               <!-- Subaccounts -->
               <div id="subaccounts" class="px-4 py-2 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-0">
                 <dt class="text-sm leading-6 font-medium text-gray-900 dark:text-gray-100">
-                  Subaccounts
+                  {{ t('Subaccounts') }}
                 </dt>
                 <dd
                   class="mt-1 text-sm leading-6 text-gray-700 sm:col-span-2 sm:mt-0 dark:text-gray-300"
@@ -340,7 +342,9 @@ function hasDifferentQos(userAssoc: SlurmAssociation): boolean {
 
               <!-- QOS directly attached to account -->
               <div id="qos" class="px-4 py-2 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-0">
-                <dt class="text-sm leading-6 font-medium text-gray-900 dark:text-gray-100">QoS</dt>
+                <dt class="text-sm leading-6 font-medium text-gray-900 dark:text-gray-100">
+                  {{ t('QoS') }}
+                </dt>
                 <dd
                   class="mt-1 text-sm leading-6 text-gray-700 sm:col-span-2 sm:mt-0 dark:text-gray-300"
                 >
@@ -351,7 +355,7 @@ function hasDifferentQos(userAssoc: SlurmAssociation): boolean {
               <!-- Job limits -->
               <div id="limits-jobs" class="px-4 py-2 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-0">
                 <dt class="text-sm leading-6 font-medium text-gray-900 dark:text-gray-100">
-                  Job limits
+                  {{ t('Job limits') }}
                 </dt>
                 <dd
                   class="mt-1 text-sm leading-6 text-gray-700 sm:col-span-2 sm:mt-0 dark:text-gray-300"
@@ -377,7 +381,7 @@ function hasDifferentQos(userAssoc: SlurmAssociation): boolean {
               <!-- Resource limits -->
               <div id="limits-resources" class="px-4 py-2 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-0">
                 <dt class="text-sm leading-6 font-medium text-gray-900 dark:text-gray-100">
-                  Resource limits
+                  {{ t('Resource limits') }}
                 </dt>
                 <dd
                   class="mt-1 text-sm leading-6 text-gray-700 sm:col-span-2 sm:mt-0 dark:text-gray-300"
@@ -403,7 +407,7 @@ function hasDifferentQos(userAssoc: SlurmAssociation): boolean {
               <!-- Time limits -->
               <div id="limits-time" class="px-4 py-2 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-0">
                 <dt class="text-sm leading-6 font-medium text-gray-900 dark:text-gray-100">
-                  Time limits
+                  {{ t('Time limits') }}
                 </dt>
                 <dd
                   class="mt-1 text-sm leading-6 text-gray-700 sm:col-span-2 sm:mt-0 dark:text-gray-300"
@@ -442,22 +446,22 @@ function hasDifferentQos(userAssoc: SlurmAssociation): boolean {
                       scope="col"
                       class="py-3.5 pr-3 pl-6 text-left align-top lg:min-w-[250px] lg:pl-8"
                     >
-                      User Associations
+                      {{ t('User Associations') }}
                     </th>
                     <th scope="col" class="hidden w-72 px-3 py-3.5 text-left sm:table-cell">
-                      Job limits
+                      {{ t('Job limits') }}
                     </th>
                     <th scope="col" class="hidden w-72 px-3 py-3.5 text-left lg:table-cell">
-                      Resource limits
+                      {{ t('Resource limits') }}
                     </th>
                     <th scope="col" class="hidden w-72 px-3 py-3.5 text-left md:table-cell">
-                      Time limits
+                      {{ t('Time limits') }}
                     </th>
                     <th
                       scope="col"
                       class="hidden w-48 px-3 py-3.5 text-left align-top 2xl:table-cell"
                     >
-                      QOS
+                      {{ t('QOS') }}
                     </th>
                   </tr>
                 </thead>
@@ -582,7 +586,8 @@ function hasDifferentQos(userAssoc: SlurmAssociation): boolean {
         </div>
       </div>
       <InfoAlert v-else class="mt-6">
-        Account <span class="font-semibold">{{ account }}</span> has no end-user associations.
+        {{ t('Account') }} <span class="font-semibold">{{ account }}</span> has no end-user
+        associations.
       </InfoAlert>
     </div>
   </ClusterMainLayout>

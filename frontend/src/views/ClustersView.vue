@@ -7,6 +7,7 @@
 -->
 
 <script setup lang="ts">
+import { t } from '@/locales'
 import { onMounted, ref, computed } from 'vue'
 import type { Ref } from 'vue'
 import { RouterLink, useRouter } from 'vue-router'
@@ -111,7 +112,7 @@ onMounted(() => {
         role="link"
         class="absolute right-0 m-2 flex p-2 text-gray-600 hover:text-gray-800 dark:text-gray-400 hover:dark:text-gray-200"
       >
-        Signout
+        {{ t('Signout') }}
         <ArrowRightStartOnRectangleIcon class="h-6 w-6" />
       </button>
     </RouterLink>
@@ -120,9 +121,9 @@ onMounted(() => {
     >
       <div v-if="unable" class="w-full lg:w-[60%]">
         <ErrorAlert :show-errors-link="false">
-          <strong>Unable to load cluster list</strong>
+          <strong>{{ t('Unable to load cluster list') }}</strong>
           <br />
-          Try to refresh…
+          {{ t('Try to refresh…') }}
         </ErrorAlert>
       </div>
       <div
@@ -130,13 +131,13 @@ onMounted(() => {
         class="flex h-24 w-full animate-pulse items-center justify-center rounded-xl bg-slate-200 text-sm text-gray-600 lg:w-[60%] dark:text-gray-400"
       >
         <LoadingSpinner :size="5" />
-        Loading clusters…
+        {{ t('Loading clusters…') }}
       </div>
       <div v-else-if="!clusters.length" class="w-full lg:w-[60%]">
         <InfoAlert>
-          <strong>Empty cluster list</strong>
+          <strong>{{ t('Empty cluster list') }}</strong>
           <br />
-          Try to refresh…
+          {{ t('Try to refresh…') }}
         </InfoAlert>
       </div>
       <div
@@ -145,7 +146,7 @@ onMounted(() => {
         class="flex w-full flex-col lg:w-[80%] xl:w-[60%]"
       >
         <h1 class="flex px-4 text-left text-lg font-medium text-gray-700 dark:text-gray-400">
-          Select a cluster
+          {{ t('Select a cluster') }}
         </h1>
         <ul
           role="list"

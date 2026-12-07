@@ -7,6 +7,7 @@
 -->
 
 <script setup lang="ts">
+import { t } from '@/locales'
 import { computed } from 'vue'
 import { useRuntimeStore } from '@/stores/runtime'
 import { jobStateFilters } from '@/stores/runtime/jobs'
@@ -115,7 +116,7 @@ const stateFiltersModel = computed({
           >
             <div class="flex items-center justify-between px-4">
               <h2 class="text-lg font-medium text-gray-900 dark:text-gray-100">
-                Filters
+                {{ t('Filters') }}
                 <span
                   class="text-slurmweb dark:text-slurmweb-light dark:bg-slurmweb-verydark bg-slurmweb-light ml-3 hidden rounded-full px-2.5 py-0.5 text-xs font-medium md:inline-block"
                   >{{ nbJobs }}</span
@@ -126,7 +127,7 @@ const stateFiltersModel = computed({
                 class="-mr-2 flex h-10 w-10 items-center justify-center rounded-md p-2 text-gray-400"
                 @click="runtimeStore.jobs.openFiltersPanel = false"
               >
-                <span class="sr-only">Close menu</span>
+                <span class="sr-only">{{ t('Close menu') }}</span>
                 <XMarkIcon class="h-6 w-6" aria-hidden="true" />
               </button>
             </div>
@@ -148,7 +149,9 @@ const stateFiltersModel = computed({
                       <ClockIcon
                         class="-mt-1 mr-2 -ml-1 h-8 w-8 rounded-full bg-lime-600 p-2 text-white"
                       />
-                      <span class="font-medium text-gray-900 dark:text-gray-100">Time range</span>
+                      <span class="font-medium text-gray-900 dark:text-gray-100">{{
+                        t('Time range')
+                      }}</span>
                     </span>
                     <span class="ml-6 flex items-center">
                       <ChevronDownIcon
@@ -181,7 +184,9 @@ const stateFiltersModel = computed({
                       <BoltIcon
                         class="-mt-1 mr-2 -ml-1 h-8 w-8 rounded-full bg-gray-600 p-2 text-white dark:bg-gray-500"
                       />
-                      <span class="font-medium text-gray-900 dark:text-gray-100">State</span>
+                      <span class="font-medium text-gray-900 dark:text-gray-100">{{
+                        t('State')
+                      }}</span>
                     </span>
                     <span class="ml-6 flex items-center">
                       <ChevronDownIcon
@@ -229,7 +234,9 @@ const stateFiltersModel = computed({
                       <TagIcon
                         class="-mt-1 mr-2 -ml-1 h-8 w-8 rounded-full bg-sky-600 p-2 text-white"
                       />
-                      <span class="font-medium text-gray-900 dark:text-gray-100">Name</span>
+                      <span class="font-medium text-gray-900 dark:text-gray-100">{{
+                        t('Name')
+                      }}</span>
                     </span>
                     <span class="ml-6 flex items-center">
                       <ChevronDownIcon
@@ -262,7 +269,9 @@ const stateFiltersModel = computed({
                       <UserIcon
                         class="-mt-1 mr-2 -ml-1 h-8 w-8 rounded-full bg-emerald-500 p-2 text-white"
                       />
-                      <span class="font-medium text-gray-900 dark:text-gray-100">Users</span>
+                      <span class="font-medium text-gray-900 dark:text-gray-100">{{
+                        t('Users')
+                      }}</span>
                     </span>
                     <span class="ml-6 flex items-center">
                       <ChevronDownIcon
@@ -291,7 +300,9 @@ const stateFiltersModel = computed({
                       <UsersIcon
                         class="-mt-1 mr-2 -ml-1 h-8 w-8 rounded-full bg-yellow-500 p-2 text-white"
                       />
-                      <span class="font-medium text-gray-900 dark:text-gray-100">Accounts</span>
+                      <span class="font-medium text-gray-900 dark:text-gray-100">{{
+                        t('Accounts')
+                      }}</span>
                     </span>
                     <span class="ml-6 flex items-center">
                       <ChevronDownIcon
@@ -320,7 +331,9 @@ const stateFiltersModel = computed({
                       <SwatchIcon
                         class="-mt-1 mr-2 -ml-1 h-8 w-8 rounded-full bg-purple-500 p-2 text-white"
                       />
-                      <span class="font-medium text-gray-900 dark:text-gray-100">QOS</span>
+                      <span class="font-medium text-gray-900 dark:text-gray-100">{{
+                        t('QOS')
+                      }}</span>
                     </span>
                     <span class="ml-6 flex items-center">
                       <ChevronDownIcon
@@ -349,7 +362,9 @@ const stateFiltersModel = computed({
                       <RectangleGroupIcon
                         class="-mt-1 mr-2 -ml-1 h-8 w-8 rounded-full bg-amber-700 p-2 text-white"
                       />
-                      <span class="font-medium text-gray-900 dark:text-gray-100">Partitions</span>
+                      <span class="font-medium text-gray-900 dark:text-gray-100">{{
+                        t('Partitions')
+                      }}</span>
                     </span>
                     <span class="ml-6 flex items-center">
                       <ChevronDownIcon

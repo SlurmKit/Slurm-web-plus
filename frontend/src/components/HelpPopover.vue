@@ -7,6 +7,7 @@
 -->
 
 <script setup lang="ts">
+import { t } from '@/locales'
 import { nextTick, onBeforeUnmount, onMounted, ref, useTemplateRef } from 'vue'
 import type { ComponentPublicInstance } from 'vue'
 import { Popover, PopoverButton, PopoverPanel } from '@headlessui/vue'
@@ -115,7 +116,7 @@ onBeforeUnmount(() => {
       class="hover:text-slurmweb dark:hover:text-slurmweb-light rounded-full text-gray-300 focus:outline-hidden dark:text-gray-600"
       @click="open"
     >
-      <span class="sr-only">Help on {{ label }}</span>
+      <span class="sr-only">{{ t('Help on') }} {{ label }}</span>
       <QuestionMarkCircleIcon class="h-4 w-4" aria-hidden="true" />
     </PopoverButton>
     <Teleport to="body">

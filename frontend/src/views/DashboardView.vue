@@ -7,6 +7,7 @@
 -->
 
 <script setup lang="ts">
+import { t } from '@/locales'
 import { watch } from 'vue'
 import { useRuntimeStore } from '@/stores/runtime'
 import { useClusterDataPoller } from '@/composables/DataPoller'
@@ -42,7 +43,7 @@ watch(
   >
     <div class="mx-auto max-w-7xl">
       <ErrorAlert v-if="unable"
-        >Unable to retrieve statistics from cluster
+        >{{ t('Unable to retrieve statistics from cluster') }}
         <span class="font-medium">{{ cluster }}</span></ErrorAlert
       >
       <div
@@ -50,7 +51,9 @@ watch(
         class="grid grid-cols-2 gap-px bg-gray-200 md:grid-cols-3 xl:grid-cols-6 dark:bg-gray-700"
       >
         <div class="bg-white px-4 py-6 sm:px-6 lg:px-8 dark:bg-gray-900">
-          <p class="text-sm leading-6 font-medium text-gray-400 dark:text-gray-200">Nodes</p>
+          <p class="text-sm leading-6 font-medium text-gray-400 dark:text-gray-200">
+            {{ t('Nodes') }}
+          </p>
           <span
             v-if="loaded && data"
             id="metric-nodes"
@@ -63,7 +66,9 @@ watch(
           </div>
         </div>
         <div class="bg-white px-4 py-6 sm:px-6 lg:px-8 dark:bg-gray-900">
-          <p class="text-sm leading-6 font-medium text-gray-400 dark:text-gray-200">Cores</p>
+          <p class="text-sm leading-6 font-medium text-gray-400 dark:text-gray-200">
+            {{ t('Cores') }}
+          </p>
           <span
             v-if="loaded && data"
             id="metric-cores"
@@ -76,7 +81,9 @@ watch(
           </div>
         </div>
         <div class="bg-white px-4 py-6 sm:px-6 lg:px-8 dark:bg-gray-900">
-          <p class="text-sm leading-6 font-medium text-gray-400 dark:text-gray-200">Memory</p>
+          <p class="text-sm leading-6 font-medium text-gray-400 dark:text-gray-200">
+            {{ t('Memory') }}
+          </p>
           <span
             v-if="loaded && data"
             id="metric-cores"
@@ -107,7 +114,9 @@ watch(
           </div>
         </div>
         <div class="bg-white px-4 py-6 sm:px-6 lg:px-8 dark:bg-gray-900">
-          <p class="text-sm leading-6 font-medium text-gray-400 dark:text-gray-200">Running jobs</p>
+          <p class="text-sm leading-6 font-medium text-gray-400 dark:text-gray-200">
+            {{ t('Running jobs') }}
+          </p>
           <span
             v-if="loaded && data"
             id="metric-jobs-running"
@@ -120,7 +129,9 @@ watch(
           </div>
         </div>
         <div class="bg-white px-4 py-6 sm:px-6 lg:px-8 dark:bg-gray-900">
-          <p class="text-sm leading-6 font-medium text-gray-400 dark:text-gray-200">Total jobs</p>
+          <p class="text-sm leading-6 font-medium text-gray-400 dark:text-gray-200">
+            {{ t('Total jobs') }}
+          </p>
           <span
             v-if="loaded && data"
             id="metric-jobs-total"

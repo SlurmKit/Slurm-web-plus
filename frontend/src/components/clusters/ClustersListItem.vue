@@ -6,6 +6,7 @@
   SPDX-License-Identifier: MIT
 -->
 <script setup lang="ts">
+import { t } from '@/locales'
 import { onMounted, ref } from 'vue'
 import { RouterLink, useRouter } from 'vue-router'
 import { useRuntimeStore } from '@/stores/runtime'
@@ -94,7 +95,7 @@ onMounted(() => {
           <div class="flex-none rounded-full bg-gray-500/20 p-1">
             <div class="h-1.5 w-1.5 rounded-full bg-gray-500" />
           </div>
-          <p class="text-xs leading-5 text-gray-500 dark:text-gray-300">Loading</p>
+          <p class="text-xs leading-5 text-gray-500 dark:text-gray-300">{{ t('Loading') }}</p>
           <ChevronRightIcon class="h-5 w-5 flex-none text-gray-400" aria-hidden="true" />
         </div>
         <div
@@ -104,20 +105,20 @@ onMounted(() => {
           <div class="flex-none rounded-full bg-red-500/20 p-1">
             <div class="h-1.5 w-1.5 rounded-full bg-red-500" />
           </div>
-          <p class="text-xs leading-5 text-gray-500 dark:text-gray-300">Denied</p>
+          <p class="text-xs leading-5 text-gray-500 dark:text-gray-300">{{ t('Denied') }}</p>
         </div>
         <div v-else-if="cluster.error" class="mt-1 flex items-center gap-x-1.5">
           <div class="flex-none rounded-full bg-orange-500/20 p-1">
             <div class="h-1.5 w-1.5 rounded-full bg-orange-500" />
           </div>
-          <p class="text-xs leading-5 text-gray-500 dark:text-gray-300">Ongoing issue</p>
+          <p class="text-xs leading-5 text-gray-500 dark:text-gray-300">{{ t('Ongoing issue') }}</p>
           <ChevronRightIcon class="h-5 w-5 flex-none text-gray-400" aria-hidden="true" />
         </div>
         <div v-else class="mt-1 flex items-center gap-x-1.5">
           <div class="flex-none rounded-full bg-emerald-500/20 p-1">
             <div class="h-1.5 w-1.5 rounded-full bg-emerald-500" />
           </div>
-          <p class="text-xs leading-5 text-gray-500 dark:text-gray-300">Available</p>
+          <p class="text-xs leading-5 text-gray-500 dark:text-gray-300">{{ t('Available') }}</p>
           <ChevronRightIcon class="h-5 w-5 flex-none text-gray-400" aria-hidden="true" />
         </div>
       </div>

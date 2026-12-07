@@ -7,6 +7,7 @@
 -->
 
 <script setup lang="ts">
+import { t } from '@/locales'
 import ManagementAction from '@/components/management/ManagementAction.vue'
 import { onMounted, watch, computed } from 'vue'
 import { useRoute } from 'vue-router'
@@ -92,10 +93,10 @@ onMounted(() => {
       <div class="mx-auto flex items-center justify-between">
         <div class="px-4 py-16 sm:px-6 lg:px-8">
           <h1 class="text-3xl font-bold tracking-tight text-gray-900 dark:text-gray-100">
-            Jobs Active
+            {{ t('Jobs Active') }}
           </h1>
           <p class="mt-4 max-w-xl text-sm font-light text-gray-600 dark:text-gray-300">
-            Active jobs in cluster queue
+            {{ t('Active jobs in cluster queue') }}
           </p>
         </div>
 
@@ -112,7 +113,7 @@ onMounted(() => {
         <ManagementAction :cluster="cluster" action="jobSubmit" />
       </div>
       <section aria-labelledby="filter-heading" class="-mx-4 -my-2 sm:-mx-6 lg:-mx-8">
-        <h2 id="filter-heading" class="sr-only">Filters</h2>
+        <h2 id="filter-heading" class="sr-only">{{ t('Filters') }}</h2>
 
         <div class="border-gray-200 pb-4">
           <div class="mx-auto flex items-center justify-between px-4 sm:px-6 lg:px-8">
@@ -132,7 +133,7 @@ onMounted(() => {
                 class="inline-flex items-center gap-x-1.5 rounded-md bg-white px-3 py-2 text-sm font-medium text-gray-700 ring-1 ring-gray-300 hover:bg-gray-50 dark:bg-gray-800 dark:text-gray-300 dark:ring-gray-600 dark:hover:bg-gray-700"
               >
                 <ArchiveBoxIcon class="-ml-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
-                Terminated
+                {{ t('Terminated') }}
               </RouterLink>
               <button
                 type="button"
@@ -140,7 +141,7 @@ onMounted(() => {
                 @click="runtimeStore.jobs.openFiltersPanel = true"
               >
                 <PlusIcon class="-ml-0.5 h-5 w-5" aria-hidden="true" />
-                Add filters
+                {{ t('Add filters') }}
               </button>
             </div>
           </div>
@@ -150,15 +151,16 @@ onMounted(() => {
 
       <div class="mt-8 flow-root min-w-0">
         <ErrorAlert v-if="poller.unable.value"
-          >Unable to retrieve jobs from cluster
+          >{{ t('Unable to retrieve jobs from cluster') }}
           <span class="font-medium">{{ cluster }}</span></ErrorAlert
         >
         <div v-else-if="!poller.loaded.value" class="text-gray-400 sm:pl-6 lg:pl-8">
           <LoadingSpinner :size="5" />
-          Loading jobs…
+          {{ t('Loading jobs…') }}
         </div>
         <InfoAlert v-else-if="sortedJobs.length == 0"
-          >No jobs found on cluster <span class="font-medium">{{ cluster }}</span></InfoAlert
+          >{{ t('No jobs found on cluster') }}
+          <span class="font-medium">{{ cluster }}</span></InfoAlert
         >
         <div v-else class="-mx-4 -my-2 overflow-x-auto sm:-mx-6 lg:-mx-8 xl:overflow-x-clip">
           <div class="inline-block min-w-full py-2 align-middle">
@@ -175,55 +177,55 @@ onMounted(() => {
                     scope="col"
                     class="w-0 px-3 py-3.5 text-left whitespace-nowrap lg:px-5 xl:px-6"
                   >
-                    State
+                    {{ t('State') }}
                   </th>
                   <th
                     scope="col"
                     class="hidden w-full max-w-0 overflow-hidden px-3 py-3.5 text-left xl:table-cell xl:px-5 2xl:px-6"
                   >
-                    Name
+                    {{ t('Name') }}
                   </th>
                   <th
                     scope="col"
                     class="w-0 max-w-xs px-3 py-3.5 text-left lg:max-w-sm lg:px-5 xl:max-w-md xl:px-6"
                   >
-                    User (account)
+                    {{ t('User (account)') }}
                   </th>
                   <th
                     scope="col"
                     class="hidden w-0 px-3 py-3.5 text-left whitespace-nowrap sm:table-cell lg:px-5 xl:px-6"
                   >
-                    Resources
+                    {{ t('Resources') }}
                   </th>
                   <th
                     scope="col"
                     class="hidden w-0 px-3 py-3.5 text-left whitespace-nowrap lg:px-5 xl:table-cell xl:px-6"
                   >
-                    Partition
+                    {{ t('Partition') }}
                   </th>
                   <th
                     scope="col"
                     class="hidden w-0 px-3 py-3.5 text-left whitespace-nowrap lg:px-5 xl:table-cell xl:px-6"
                   >
-                    QOS
+                    {{ t('QOS') }}
                   </th>
                   <th
                     scope="col"
                     class="hidden w-0 px-3 py-3.5 text-center whitespace-nowrap sm:table-cell lg:px-5 xl:px-6"
                   >
-                    Priority
+                    {{ t('Priority') }}
                   </th>
                   <th
                     scope="col"
                     class="hidden w-0 max-w-md overflow-hidden px-3 py-3.5 text-left 2xl:table-cell 2xl:max-w-lg 2xl:px-6"
                   >
-                    Reason
+                    {{ t('Reason') }}
                   </th>
                   <th
                     scope="col"
                     class="w-0 py-3.5 pr-4 pl-3 whitespace-nowrap sm:pr-6 lg:pr-8 lg:pl-5 xl:pr-10"
                   >
-                    <span class="sr-only">View</span>
+                    <span class="sr-only">{{ t('View') }}</span>
                   </th>
                 </tr>
               </thead>
@@ -290,7 +292,7 @@ onMounted(() => {
                       class="hover:text-slurmweb-dark hover:dark:text-slurmweb"
                     >
                       <WindowIcon class="mr-4 inline-block h-5 w-5 lg:mr-6" aria-hidden="true" />
-                      <span class="sr-only">View {{ job.job_id }}</span>
+                      <span class="sr-only">{{ t('View') }} {{ job.job_id }}</span>
                     </RouterLink>
                   </td>
                 </tr>
@@ -303,18 +305,18 @@ onMounted(() => {
                 <a
                   href="#"
                   class="relative inline-flex items-center rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-200 hover:dark:bg-gray-600"
-                  >Previous</a
+                  >{{ t('Previous') }}</a
                 >
                 <a
                   href="#"
                   class="relative ml-3 inline-flex items-center rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-200 hover:dark:bg-gray-600"
-                  >Next</a
+                  >{{ t('Next') }}</a
                 >
               </div>
               <div class="hidden sm:flex sm:flex-1 sm:items-center sm:justify-between">
                 <div>
                   <p class="text-sm text-gray-700 dark:text-gray-300">
-                    Showing
+                    {{ t('Showing') }}
                     {{ ' ' }}
                     <span class="font-medium">{{ firstjob }}</span>
                     {{ ' ' }}
@@ -332,7 +334,7 @@ onMounted(() => {
                   <nav
                     v-if="lastpage > 1"
                     class="isolate inline-flex -space-x-px rounded-md shadow-xs"
-                    aria-label="Pagination"
+                    :aria-label="t('Pagination')"
                   >
                     <button
                       :class="[
@@ -343,7 +345,7 @@ onMounted(() => {
                       ]"
                       @click="runtimeStore.jobs.page > 1 && (runtimeStore.jobs.page -= 1)"
                     >
-                      <span class="sr-only">Previous</span>
+                      <span class="sr-only">{{ t('Previous') }}</span>
                       <ChevronLeftIcon class="h-5 w-5" aria-hidden="true" />
                     </button>
                     <template v-for="page in jobsPages()" :key="page.id">
@@ -377,7 +379,7 @@ onMounted(() => {
                       ]"
                       @click="runtimeStore.jobs.page < lastpage && (runtimeStore.jobs.page += 1)"
                     >
-                      <span class="sr-only">Next</span>
+                      <span class="sr-only">{{ t('Next') }}</span>
                       <ChevronRightIcon class="h-5 w-5" aria-hidden="true" />
                     </button>
                   </nav>

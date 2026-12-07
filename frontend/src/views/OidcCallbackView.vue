@@ -7,6 +7,7 @@
 -->
 
 <script setup lang="ts">
+import { t } from '@/locales'
 import { onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAuthSession } from '@/composables/AuthSession'
@@ -45,7 +46,7 @@ onMounted(async () => {
   <main>
     <section class="bg-slurmweb-light dark:bg-gray-900">
       <div class="mx-auto flex h-screen flex-col items-center justify-center px-6 py-4">
-        <p class="text-gray-900 dark:text-white">Completing sign in…</p>
+        <p class="text-gray-900 dark:text-white">{{ t('Completing sign in…') }}</p>
       </div>
     </section>
   </main>

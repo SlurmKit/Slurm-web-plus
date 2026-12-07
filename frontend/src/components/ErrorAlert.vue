@@ -7,6 +7,7 @@
 -->
 
 <script setup lang="ts">
+import { t } from '@/locales'
 import { XCircleIcon } from '@heroicons/vue/20/solid'
 
 const { showErrorsLink = true } = defineProps<{ showErrorsLink?: boolean }>()
@@ -25,7 +26,7 @@ const { showErrorsLink = true } = defineProps<{ showErrorsLink?: boolean }>()
             :to="{ name: 'settings-errors' }"
             class="font-medium whitespace-nowrap text-red-700 hover:text-red-600 dark:text-red-400 hover:dark:text-red-300"
           >
-            See Errors
+            {{ t('See Errors') }}
             <span aria-hidden="true"> &rarr;</span>
           </RouterLink>
         </p>

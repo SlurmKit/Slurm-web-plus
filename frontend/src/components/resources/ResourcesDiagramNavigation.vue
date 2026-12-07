@@ -7,6 +7,7 @@
 -->
 
 <script setup lang="ts">
+import { t } from '@/locales'
 import { useRouter } from 'vue-router'
 import type { LocationQueryRaw } from 'vue-router'
 import { useRuntimeStore } from '@/stores/runtime'
@@ -82,7 +83,7 @@ const inactiveClasses =
         ]"
         @click="switchTo('nodes')"
       >
-        Nodes
+        {{ t('Nodes') }}
       </button>
       <button
         type="button"
@@ -94,7 +95,7 @@ const inactiveClasses =
         ]"
         @click="switchTo('cores')"
       >
-        Cores
+        {{ t('Cores') }}
       </button>
     </span>
   </div>

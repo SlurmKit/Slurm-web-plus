@@ -7,6 +7,7 @@
 -->
 
 <script setup lang="ts">
+import { t } from '@/locales'
 import ManagementAction from '@/components/management/ManagementAction.vue'
 import { watch } from 'vue'
 import ClusterMainLayout from '@/components/ClusterMainLayout.vue'
@@ -105,19 +106,22 @@ watch(
   <ClusterMainLayout menu-entry="qos" :cluster="cluster" :breadcrumb="[{ title: 'QOS' }]">
     <div class="mx-auto flex items-center justify-between">
       <div class="px-4 py-16 sm:px-6 lg:px-8">
-        <h1 class="text-3xl font-bold tracking-tight text-gray-900 dark:text-gray-100">QOS</h1>
+        <h1 class="text-3xl font-bold tracking-tight text-gray-900 dark:text-gray-100">
+          {{ t('QOS') }}
+        </h1>
         <p class="mt-4 max-w-xl text-sm font-light text-gray-600 dark:text-gray-300">
-          QOS defined on cluster
+          {{ t('QOS defined on cluster') }}
         </p>
       </div>
       <ManagementAction :cluster="cluster" action="qosCreate" @saved="setCluster(cluster)" />
     </div>
     <ErrorAlert v-if="unable"
-      >Unable to retrieve qos from cluster
+      >{{ t('Unable to retrieve qos from cluster') }}
       <span class="font-medium">{{ cluster }}</span></ErrorAlert
     >
     <InfoAlert v-else-if="data?.length == 0"
-      >No qos defined on cluster <span class="font-medium">{{ cluster }}</span></InfoAlert
+      >{{ t('No qos defined on cluster') }}
+      <span class="font-medium">{{ cluster }}</span></InfoAlert
     >
     <div v-else class="mt-8 flow-root">
       <div class="-mx-4 -my-2 overflow-x-auto sm:-mx-6 lg:-mx-8">
@@ -129,16 +133,20 @@ watch(
                   scope="col"
                   class="py-3.5 pr-3 text-left align-top sm:pl-6 lg:min-w-[250px] lg:pl-8"
                 >
-                  Name
+                  {{ t('Name') }}
                 </th>
-                <th scope="col" class="w-24 px-3 py-3.5 text-left align-top">Priority</th>
-                <th scope="col" class="hidden w-72 px-3 py-3.5 text-left lg:table-cell">Jobs</th>
+                <th scope="col" class="w-24 px-3 py-3.5 text-left align-top">
+                  {{ t('Priority') }}
+                </th>
                 <th scope="col" class="hidden w-72 px-3 py-3.5 text-left lg:table-cell">
-                  Resources
+                  {{ t('Jobs') }}
                 </th>
-                <th scope="col" class="w-12 px-3 py-3.5 text-left">Time</th>
+                <th scope="col" class="hidden w-72 px-3 py-3.5 text-left lg:table-cell">
+                  {{ t('Resources') }}
+                </th>
+                <th scope="col" class="w-12 px-3 py-3.5 text-left">{{ t('Time') }}</th>
                 <th scope="col" class="hidden w-12 px-3 py-3.5 text-left align-top 2xl:table-cell">
-                  Flags
+                  {{ t('Flags') }}
                 </th>
                 <th scope="col" class="w-12"></th>
               </tr>
@@ -239,7 +247,7 @@ watch(
                       query: { qos: qos.name }
                     }"
                     class="text-slurmweb hover:text-slurmweb-dark hover:dark:text-slurmweb-light font-bold"
-                    >View jobs</RouterLink
+                    >{{ t('View jobs') }}</RouterLink
                   >
                   <div class="mt-2 flex flex-wrap justify-end gap-2">
                     <ManagementAction

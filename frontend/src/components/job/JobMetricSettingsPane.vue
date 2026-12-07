@@ -7,6 +7,7 @@
 -->
 
 <script setup lang="ts">
+import { t } from '@/locales'
 import { computed } from 'vue'
 import {
   Dialog,
@@ -113,14 +114,16 @@ const iconButtonClasses =
             data-testid="job-metric-settings"
           >
             <div class="flex items-center justify-between px-4">
-              <h2 class="text-lg font-medium text-gray-900 dark:text-gray-100">Chart options</h2>
+              <h2 class="text-lg font-medium text-gray-900 dark:text-gray-100">
+                {{ t('Chart options') }}
+              </h2>
               <button
                 type="button"
                 class="-mr-2 flex h-10 w-10 items-center justify-center rounded-md p-2 text-gray-400"
                 data-testid="job-metric-settings-close"
                 @click="open = false"
               >
-                <span class="sr-only">Close</span>
+                <span class="sr-only">{{ t('Close') }}</span>
                 <XMarkIcon class="h-6 w-6" aria-hidden="true" />
               </button>
             </div>
@@ -137,7 +140,9 @@ const iconButtonClasses =
                   <DisclosureButton :class="sectionButtonClasses">
                     <span class="flex">
                       <ChartBarIcon :class="[sectionIconClasses, 'bg-slurmweb']" />
-                      <span class="font-medium text-gray-900 dark:text-gray-100">Series</span>
+                      <span class="font-medium text-gray-900 dark:text-gray-100">{{
+                        t('Series')
+                      }}</span>
                     </span>
                     <span class="ml-6 flex items-center">
                       <ChevronDownIcon
@@ -159,7 +164,7 @@ const iconButtonClasses =
                       ]"
                       @click="detail = false"
                     >
-                      Job
+                      {{ t('Job') }}
                     </button>
                     <button
                       type="button"
@@ -183,15 +188,17 @@ const iconButtonClasses =
                         v-if="selection.length"
                         type="button"
                         :class="iconButtonClasses"
-                        title="Select all"
+                        :title="t('Select all')"
                         data-testid="job-metric-items-all"
                         @click="selection = []"
                       >
-                        <span class="sr-only">Select all</span>
+                        <span class="sr-only">{{ t('Select all') }}</span>
                         <Square2StackIcon class="h-5 w-5" aria-hidden="true" />
                       </button>
                     </div>
-                    <p v-if="!items.length" class="text-sm text-gray-400">No data available</p>
+                    <p v-if="!items.length" class="text-sm text-gray-400">
+                      {{ t('No data available') }}
+                    </p>
                     <ul class="space-y-4">
                       <li
                         v-for="item in items"
@@ -220,7 +227,7 @@ const iconButtonClasses =
                           :data-testid="`job-metric-item-only-${item.id}`"
                           @click="selectOnly(item.id)"
                         >
-                          <span class="sr-only">Show only {{ item.label }}</span>
+                          <span class="sr-only">{{ t('Show only') }} {{ item.label }}</span>
                           <EyeIcon class="h-4 w-4" aria-hidden="true" />
                         </button>
                       </li>
@@ -240,7 +247,9 @@ const iconButtonClasses =
                   <DisclosureButton :class="sectionButtonClasses">
                     <span class="flex">
                       <ClockIcon :class="[sectionIconClasses, 'bg-gray-600 dark:bg-gray-500']" />
-                      <span class="font-medium text-gray-900 dark:text-gray-100">Time range</span>
+                      <span class="font-medium text-gray-900 dark:text-gray-100">{{
+                        t('Time range')
+                      }}</span>
                     </span>
                     <span class="ml-6 flex items-center">
                       <ChevronDownIcon

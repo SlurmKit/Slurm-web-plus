@@ -6,6 +6,7 @@
   SPDX-License-Identifier: MIT
 -->
 <script setup lang="ts">
+import { t } from '@/locales'
 import { computed, nextTick, onMounted, onUnmounted, ref, useTemplateRef, watch } from 'vue'
 import type { Ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
@@ -188,7 +189,7 @@ const inactiveClasses =
           <button
             type="button"
             data-testid="resources-scene-camera-free"
-            title="Free camera"
+            :title="t('Free camera')"
             :class="[
               cameraMode === 'free' ? activeClasses : inactiveClasses,
               buttonClasses,
@@ -197,12 +198,12 @@ const inactiveClasses =
             @click="setCameraMode('free')"
           >
             <ViewfinderCircleIcon class="h-4 w-4" aria-hidden="true" />
-            <span class="sr-only">Free camera</span>
+            <span class="sr-only">{{ t('Free camera') }}</span>
           </button>
           <button
             type="button"
             data-testid="resources-scene-camera-turntable"
-            title="Orbit racks"
+            :title="t('Orbit racks')"
             :class="[
               cameraMode === 'turntable' ? activeClasses : inactiveClasses,
               buttonClasses,
@@ -211,18 +212,18 @@ const inactiveClasses =
             @click="setCameraMode('turntable')"
           >
             <ArrowPathIcon class="h-4 w-4" aria-hidden="true" />
-            <span class="sr-only">Orbit racks</span>
+            <span class="sr-only">{{ t('Orbit racks') }}</span>
           </button>
         </span>
         <button
           type="button"
           data-testid="resources-scene-camera-reset"
-          title="Reset view"
+          :title="t('Reset view')"
           :class="[inactiveClasses, buttonClasses, 'rounded-md shadow-xs']"
           @click="resetCamera"
         >
           <HomeIcon class="h-4 w-4" aria-hidden="true" />
-          <span class="sr-only">Reset view</span>
+          <span class="sr-only">{{ t('Reset view') }}</span>
         </button>
       </div>
 
@@ -239,13 +240,18 @@ const inactiveClasses =
               class="flex flex-wrap items-center gap-x-4 gap-y-1"
             >
               <span class="inline-flex items-center gap-1.5">
-                <MouseButtonIcon button="left" /><span class="sr-only">Left drag:</span> rotate
+                <MouseButtonIcon button="left" /><span class="sr-only">{{ t('Left drag:') }}</span>
+                rotate
               </span>
               <span class="inline-flex items-center gap-1.5">
-                <MouseButtonIcon button="right" /><span class="sr-only">Right drag:</span> pan
+                <MouseButtonIcon button="right" /><span class="sr-only">{{
+                  t('Right drag:')
+                }}</span>
+                pan
               </span>
               <span class="inline-flex items-center gap-1.5">
-                <MouseButtonIcon button="wheel" /><span class="sr-only">Scroll:</span> zoom
+                <MouseButtonIcon button="wheel" /><span class="sr-only">{{ t('Scroll:') }}</span>
+                zoom
               </span>
             </p>
             <p
@@ -273,7 +279,7 @@ const inactiveClasses =
             data-testid="resources-scene-help-turntable"
             class="inline-flex items-center gap-1.5"
           >
-            <MouseButtonIcon button="wheel" /><span class="sr-only">Scroll:</span> zoom
+            <MouseButtonIcon button="wheel" /><span class="sr-only">{{ t('Scroll:') }}</span> zoom
           </p>
         </div>
         <button

@@ -7,6 +7,7 @@
 -->
 
 <script setup lang="ts">
+import { t } from '@/locales'
 import type { FunctionalComponent } from 'vue'
 import { useRuntimeStore } from '@/stores/runtime'
 import type { ResourcesViewFilters } from '@/stores/runtime/resources'
@@ -47,7 +48,7 @@ const activeFiltersGroups: Array<{
 
 <template>
   <section aria-labelledby="filter-heading" class="-mx-4 -my-2 sm:-mx-6 lg:-mx-8">
-    <h2 id="filter-heading" class="sr-only">Filters</h2>
+    <h2 id="filter-heading" class="sr-only">{{ t('Filters') }}</h2>
 
     <div class="border-gray-200 pb-4 dark:border-gray-700">
       <div class="flex justify-end px-4 sm:px-6 lg:px-8">
@@ -57,7 +58,7 @@ const activeFiltersGroups: Array<{
           @click="runtimeStore.resources.openFiltersPanel = true"
         >
           <PlusIcon class="-ml-0.5 h-5 w-5" aria-hidden="true" />
-          Add filters
+          {{ t('Add filters') }}
         </button>
       </div>
     </div>
@@ -67,7 +68,7 @@ const activeFiltersGroups: Array<{
       <div class="mx-auto px-4 py-3 sm:flex sm:items-center sm:px-6 lg:px-8">
         <h3 class="text-sm font-medium text-gray-500">
           <FunnelIcon class="mr-1 h-4 w-4" />
-          <span class="sr-only">Filters active</span>
+          <span class="sr-only">{{ t('Filters active') }}</span>
         </h3>
 
         <div aria-hidden="true" class="hidden h-5 w-px bg-gray-300 sm:ml-4 sm:block" />
@@ -99,7 +100,9 @@ const activeFiltersGroups: Array<{
                   "
                 >
                   <span class="sr-only"
-                    >Remove filter for {{ activeFilterGroup.group }}:{{ activeFilter }}</span
+                    >{{ t('Remove filter for') }} {{ activeFilterGroup.group }}:{{
+                      activeFilter
+                    }}</span
                   >
                   <svg class="h-2 w-2" stroke="currentColor" fill="none" viewBox="0 0 8 8">
                     <path stroke-linecap="round" stroke-width="1.5" d="M1 1l6 6m0-6L1 7" />

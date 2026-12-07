@@ -73,7 +73,10 @@ def empty(_target, data):
 
 
 def job_update(_target, data):
-    entry = fields(data, optional=("partition", "qos", "time_limit"))
+    entry = fields(
+        data,
+        optional=("partition", "qos", "time_limit", "nice", "site_factor", "priority"),
+    )
     if not entry:
         raise ValueError("Choose at least one job setting to change")
     for key in ("partition", "qos"):
@@ -81,6 +84,13 @@ def job_update(_target, data):
             entry[key] = name(entry[key])
     if "time_limit" in entry:
         entry["time_limit"] = optional_number(number(entry["time_limit"], 1))
+    for key in ("nice", "site_factor"):
+        if key in entry:
+            entry[key] = number(entry[key], -2147483645, 2147483645)
+    if "priority" in entry:
+        entry["priority"] = optional_number(entry["priority"])
+    if "priority" in entry and set(entry) & {"nice", "site_factor"}:
+        raise ValueError("Set a fixed priority separately from Nice and Site")
     return entry
 
 
@@ -245,24 +255,101 @@ def build_request(operation, target, data, login):
     return action, endpoint, body
 
 
-API_PATH = re.compile(r"/(slurm|slurmdb)/v(\d+\.\d+\.\d+)/([\w./{}-]+)\Z", re.ASCII)
+API_PATH = re.compile(
+    r"/(slurm|slurmdb|util)/v(\d+\.\d+\.\d+)/([\w./{}-]+)\Z", re.ASCII
+)
 API_PARAM = re.compile(r"\{([\w-]+)\}")
 API_METHODS = {"get", "post", "put", "patch", "delete", "head", "options"}
 
 
-def discover_operations(spec):
+def _resolve(spec, obj):
+    """Resolve local OpenAPI references without fetching external documents."""
+    visited = set()
+    while isinstance(obj, dict) and "$ref" in obj:
+        ref = obj["$ref"]
+        if not isinstance(ref, str) or not ref.startswith("#/") or ref in visited:
+            return {}
+        visited.add(ref)
+        obj = spec
+        for part in ref[2:].split("/"):
+            obj = obj.get(part.replace("~1", "/").replace("~0", "~"), {})
+            if not isinstance(obj, dict):
+                return {}
+    return obj if isinstance(obj, dict) else {}
+
+
+def _schema_fields(spec, schema):
+    required = set(schema.get("required", []))
+    return [
+        _field(spec, key, value, key in required)
+        for key, value in schema.get("properties", {}).items()
+        if not _resolve(spec, value).get("readOnly")
+        and key not in ("errors", "warnings", "meta")
+    ]
+
+
+def _field(spec, key, value, required, description=""):
+    value = _resolve(spec, value)
+    value_type = value.get("type")
+    if value_type == "array":
+        options = _resolve(spec, value.get("items")).get("enum", [])
+    else:
+        options = value.get("enum", [])
+    return {
+        "name": key,
+        "required": required,
+        "type": value_type or "json",
+        "description": description or value.get("description", ""),
+        "enum": options,
+    }
+
+
+def discover_operations(spec, include_fields=False):
     for path, item in spec.get("paths", {}).items():
         if not API_PATH.fullmatch(path) or any(
             part in (".", "..", "") for part in path.strip("/").split("/")
         ):
             continue
+        item = _resolve(spec, item)
         for method, operation in item.items():
-            if method in API_METHODS:
-                yield {
-                    "path": path,
-                    "method": method.upper(),
-                    "summary": operation.get("summary", ""),
-                }
+            if method not in API_METHODS:
+                continue
+            operation = _resolve(spec, operation)
+            entry = {
+                "path": path,
+                "method": method.upper(),
+                "summary": operation.get("summary", ""),
+            }
+            if include_fields:
+                parameters = {}
+                for param in item.get("parameters", []) + operation.get(
+                    "parameters", []
+                ):
+                    param = _resolve(spec, param)
+                    if param.get("in") in ("path", "query") and param.get("name"):
+                        parameters[param["in"], param["name"]] = _field(
+                            spec,
+                            param["name"],
+                            param.get("schema"),
+                            param["in"] == "path" or param.get("required", False),
+                            param.get("description", ""),
+                        )
+                entry["parameters"] = [
+                    dict(field, location=location)
+                    for (location, _), field in parameters.items()
+                ]
+                body = _resolve(spec, operation.get("requestBody"))
+                json_content = body.get("content", {}).get("application/json", {})
+                schema = _resolve(spec, json_content.get("schema"))
+                entry["body"] = (
+                    {
+                        "required": body.get("required", False),
+                        "fields": _schema_fields(spec, schema),
+                    }
+                    if "application/json" in body.get("content", {})
+                    else None
+                )
+            yield entry
 
 
 def advanced_request(data, spec):
@@ -298,6 +385,23 @@ def advanced_request(data, spec):
     query = payload.get("query", {})
     if not isinstance(query, dict):
         raise ValueError("Query parameters must be a JSON object")
+
+    # Slurm models arrays as lists in OpenAPI and accepts comma separated values
+    # for list query arguments. JSON scalar booleans must remain lowercase.
+    def query_string(value):
+        if isinstance(value, bool):
+            return str(value).lower()
+        if isinstance(value, (str, int, float)):
+            return str(value)
+        raise ValueError("Query values must be scalars or lists of scalars")
+
+    query = {
+        key: ",".join(map(query_string, value))
+        if isinstance(value, list)
+        else query_string(value)
+        for key, value in query.items()
+        if value is not None
+    }
     if method in ("GET", "HEAD", "OPTIONS") and "body" in payload:
         raise ValueError("This HTTP method does not accept a JSON request body")
     return component, version, endpoint, method, query, payload.get("body")

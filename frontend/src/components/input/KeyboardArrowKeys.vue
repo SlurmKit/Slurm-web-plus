@@ -6,6 +6,7 @@
   SPDX-License-Identifier: MIT
 -->
 <script setup lang="ts">
+import { t } from '@/locales'
 /* Arrow keys laid out like on keyboards: up key above down key, left and right
  * keys on both sides of down key. With vertical directions, only up and down
  * keys are displayed. */
@@ -30,20 +31,28 @@ const { directions = 'all' } = defineProps<{
       data-key="up"
       :class="directions === 'all' ? 'col-start-2 row-start-1' : 'row-start-1'"
     >
-      <ArrowUpIcon class="h-2.5 w-2.5" aria-hidden="true" /><span class="sr-only">Up</span>
+      <ArrowUpIcon class="h-2.5 w-2.5" aria-hidden="true" /><span class="sr-only">{{
+        t('Up')
+      }}</span>
     </KeyboardKey>
     <KeyboardKey v-if="directions === 'all'" small data-key="left" class="col-start-1 row-start-2">
-      <ArrowLeftIcon class="h-2.5 w-2.5" aria-hidden="true" /><span class="sr-only">Left</span>
+      <ArrowLeftIcon class="h-2.5 w-2.5" aria-hidden="true" /><span class="sr-only">{{
+        t('Left')
+      }}</span>
     </KeyboardKey>
     <KeyboardKey
       small
       data-key="down"
       :class="directions === 'all' ? 'col-start-2 row-start-2' : 'row-start-2'"
     >
-      <ArrowDownIcon class="h-2.5 w-2.5" aria-hidden="true" /><span class="sr-only">Down</span>
+      <ArrowDownIcon class="h-2.5 w-2.5" aria-hidden="true" /><span class="sr-only">{{
+        t('Down')
+      }}</span>
     </KeyboardKey>
     <KeyboardKey v-if="directions === 'all'" small data-key="right" class="col-start-3 row-start-2">
-      <ArrowRightIcon class="h-2.5 w-2.5" aria-hidden="true" /><span class="sr-only">Right</span>
+      <ArrowRightIcon class="h-2.5 w-2.5" aria-hidden="true" /><span class="sr-only">{{
+        t('Right')
+      }}</span>
     </KeyboardKey>
   </span>
 </template>

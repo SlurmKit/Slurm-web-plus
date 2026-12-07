@@ -7,6 +7,7 @@
 -->
 
 <script setup lang="ts">
+import { t } from '@/locales'
 import type { SlurmJobComment } from '@/composables/gateway/slurm/types'
 
 const { comment } = defineProps<{ comment: SlurmJobComment }>()
@@ -15,9 +16,13 @@ const { comment } = defineProps<{ comment: SlurmJobComment }>()
 <template>
   <dd class="mt-1 text-sm leading-6 text-gray-700 sm:col-span-2 sm:mt-0 dark:text-gray-300">
     <p v-if="comment.administrator">
-      <span class="italic">(administrator)</span> {{ comment.administrator }}
+      <span class="italic">{{ t('(administrator)') }}</span> {{ comment.administrator }}
     </p>
-    <p v-if="comment.system"><span class="italic">(system)</span> {{ comment.system }}</p>
-    <p v-if="comment.job"><span class="italic">(job)</span> {{ comment.job }}</p>
+    <p v-if="comment.system">
+      <span class="italic">{{ t('(system)') }}</span> {{ comment.system }}
+    </p>
+    <p v-if="comment.job">
+      <span class="italic">{{ t('(job)') }}</span> {{ comment.job }}
+    </p>
   </dd>
 </template>

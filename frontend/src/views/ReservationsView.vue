@@ -7,6 +7,7 @@
 -->
 
 <script setup lang="ts">
+import { t } from '@/locales'
 import ManagementAction from '@/components/management/ManagementAction.vue'
 import { watch } from 'vue'
 import ClusterMainLayout from '@/components/ClusterMainLayout.vue'
@@ -42,20 +43,21 @@ watch(
     <div class="mx-auto flex items-center justify-between">
       <div class="px-4 py-16 sm:px-6 lg:px-8">
         <h1 class="text-3xl font-bold tracking-tight text-gray-900 dark:text-gray-100">
-          Reservations
+          {{ t('Reservations') }}
         </h1>
         <p class="mt-4 max-w-xl text-sm font-light text-gray-600 dark:text-gray-300">
-          Advanced reservations defined on cluster
+          {{ t('Advanced reservations defined on cluster') }}
         </p>
       </div>
       <ManagementAction :cluster="cluster" action="reservationCreate" />
     </div>
     <ErrorAlert v-if="unable"
-      >Unable to retrieve reservations from cluster
+      >{{ t('Unable to retrieve reservations from cluster') }}
       <span class="font-medium">{{ cluster }}</span></ErrorAlert
     >
     <InfoAlert v-else-if="data?.length == 0"
-      >No reservation defined on cluster <span class="font-medium">{{ cluster }}</span></InfoAlert
+      >{{ t('No reservation defined on cluster') }}
+      <span class="font-medium">{{ cluster }}</span></InfoAlert
     >
     <div v-else class="mt-8 flow-root">
       <div class="-mx-4 -my-2 overflow-x-auto sm:-mx-6 lg:-mx-8">
@@ -67,14 +69,14 @@ watch(
                   scope="col"
                   class="w-48 py-3.5 pr-3 text-left align-top sm:pl-6 lg:min-w-[150px] lg:pl-8"
                 >
-                  Name
+                  {{ t('Name') }}
                 </th>
-                <th scope="col" class="w-72 px-3 py-3.5 text-left align-top">Nodes</th>
-                <th scope="col" class="w-72 px-3 py-3.5 text-left">Duration</th>
-                <th scope="col" class="w-12 px-3 py-3.5 text-left">Users</th>
-                <th scope="col" class="w-12 px-3 py-3.5 text-left">Accounts</th>
+                <th scope="col" class="w-72 px-3 py-3.5 text-left align-top">{{ t('Nodes') }}</th>
+                <th scope="col" class="w-72 px-3 py-3.5 text-left">{{ t('Duration') }}</th>
+                <th scope="col" class="w-12 px-3 py-3.5 text-left">{{ t('Users') }}</th>
+                <th scope="col" class="w-12 px-3 py-3.5 text-left">{{ t('Accounts') }}</th>
                 <th scope="col" class="hidden w-24 px-3 py-3.5 text-left align-top 2xl:table-cell">
-                  Flags
+                  {{ t('Flags') }}
                 </th>
                 <th scope="col" class="w-12"></th>
               </tr>

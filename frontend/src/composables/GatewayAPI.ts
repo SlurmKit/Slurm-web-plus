@@ -51,10 +51,20 @@ import type {
   SlurmDiagStatistics
 } from '@/composables/gateway/slurm/types'
 
+export interface SlurmOperationField {
+  name: string
+  type: string
+  description: string
+  required: boolean
+  enum: Array<string | number | boolean>
+}
+
 export interface SlurmManagementOperation {
   path: string
   method: string
   summary: string
+  parameters: Array<SlurmOperationField & { location: 'path' | 'query' }>
+  body: { required: boolean; fields: SlurmOperationField[] } | null
 }
 
 export type JobControlOperation = 'cancel' | 'hold' | 'release'

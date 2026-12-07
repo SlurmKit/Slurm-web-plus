@@ -7,6 +7,7 @@
 -->
 
 <script setup lang="ts">
+import { t } from '@/locales'
 import { useTemplateRef, ref } from 'vue'
 import { useLiveHistogram } from '@/composables/charts/LiveHistogram'
 import ErrorAlert from '@/components/ErrorAlert.vue'
@@ -47,9 +48,9 @@ const chart = useLiveHistogram<MetricCacheResult>(
 
 <template>
   <div class="mb-16">
-    <ErrorAlert v-if="chart.metrics.unable.value" class="mt-4"
-      >Unable to retrieve cache metrics.</ErrorAlert
-    >
+    <ErrorAlert v-if="chart.metrics.unable.value" class="mt-4">{{
+      t('Unable to retrieve cache metrics.')
+    }}</ErrorAlert>
     <template v-else>
       <div class="border-gray-200p dark:border-gray-700">
         <div class="mt-3 text-right sm:mt-0">
@@ -101,7 +102,7 @@ const chart = useLiveHistogram<MetricCacheResult>(
           v-show="!chart.metrics.loaded.value"
           class="h-full object-fill"
           src="/chart_placeholder.svg"
-          alt="Loading chart"
+          :alt="t('Loading chart')"
         />
         <canvas v-show="chart.metrics.loaded.value" ref="chartCanvas"></canvas>
       </div>

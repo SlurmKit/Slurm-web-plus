@@ -7,6 +7,7 @@
 -->
 
 <script setup lang="ts">
+import { t } from '@/locales'
 import { ChevronLeftIcon, ChevronRightIcon } from '@heroicons/vue/20/solid'
 import type { SlurmJobDetail } from '@/composables/gateway/slurm/types'
 
@@ -31,18 +32,20 @@ function next() {
       id="run-previous"
       class="rounded-md p-1 text-gray-500 hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-30 dark:text-gray-400 dark:hover:bg-gray-700"
       :disabled="selected <= 0"
-      aria-label="Previous run"
+      :aria-label="t('Previous run')"
       @click="previous"
     >
       <ChevronLeftIcon class="h-5 w-5" aria-hidden="true" />
     </button>
-    <span id="run-label" class="font-medium">Run {{ selected + 1 }} of {{ runs.length }}</span>
+    <span id="run-label" class="font-medium"
+      >{{ t('Run') }} {{ selected + 1 }} of {{ runs.length }}</span
+    >
     <button
       type="button"
       id="run-next"
       class="rounded-md p-1 text-gray-500 hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-30 dark:text-gray-400 dark:hover:bg-gray-700"
       :disabled="selected >= runs.length - 1"
-      aria-label="Next run"
+      :aria-label="t('Next run')"
       @click="next"
     >
       <ChevronRightIcon class="h-5 w-5" aria-hidden="true" />

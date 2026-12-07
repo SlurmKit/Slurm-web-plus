@@ -40,7 +40,8 @@ jobs:
           version = tomllib.loads(Path('pyproject.toml').read_text())['project']['version']
           frontend = json.loads(Path('frontend/package.json').read_text())
           lock = json.loads(Path('frontend/package-lock.json').read_text())
-          assert version == frontend['version'] == lock['version'] == lock['packages']['']['version']
+          config = json.loads(Path('frontend/public/config.json').read_text())
+          assert version == frontend['version'] == lock['version'] == lock['packages']['']['version'] == config['VERSION']
           print(version)
           PY
           )

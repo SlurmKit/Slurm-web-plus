@@ -7,6 +7,7 @@
 -->
 
 <script setup lang="ts">
+import { t } from '@/locales'
 import ManagementAction from '@/components/management/ManagementAction.vue'
 import { computed, watch } from 'vue'
 import { RouterLink } from 'vue-router'
@@ -64,25 +65,28 @@ watch(
   <ClusterMainLayout
     menu-entry="resources"
     :cluster="cluster"
-    :breadcrumb="[{ title: 'Resources', routeName: 'resources' }, { title: `Node ${nodeName}` }]"
+    :breadcrumb="[
+      { title: 'Resources', routeName: 'resources' },
+      { title: t('Node {name}', { name: nodeName }) }
+    ]"
   >
     <BackToResourcesButton :cluster="cluster" />
     <ErrorAlert v-if="node.unable.value"
-      >Unable to retrieve node {{ nodeName }} from cluster
+      >{{ t('Unable to retrieve node') }} {{ nodeName }} from cluster
       <span class="font-medium">{{ cluster }}</span></ErrorAlert
     >
     <div v-else-if="!node.loaded" class="text-gray-400 sm:pl-6 lg:pl-8">
       <LoadingSpinner :size="5" />
-      Loading node {{ nodeName }}
+      {{ t('Loading node') }} {{ nodeName }}
     </div>
     <div v-else-if="node.data.value">
       <div class="flex justify-between">
         <div class="px-4 pb-8 sm:px-0">
           <h3 class="text-base leading-7 font-semibold text-gray-900 dark:text-gray-100">
-            Node {{ nodeName }}
+            {{ t('Node') }} {{ nodeName }}
           </h3>
           <p class="mt-1 max-w-2xl text-sm leading-6 text-gray-500 dark:text-gray-300">
-            All node statuses
+            {{ t('All node statuses') }}
           </p>
         </div>
         <div class="flex flex-wrap items-start gap-2">
@@ -101,7 +105,7 @@ watch(
             <dl class="divide-y divide-gray-100 dark:divide-gray-700">
               <div id="status" class="px-4 py-2 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-0">
                 <dt class="text-sm leading-6 font-medium text-gray-900 dark:text-gray-100">
-                  Node status
+                  {{ t('Node status') }}
                 </dt>
                 <dd class="mt-1 text-sm leading-6 sm:col-span-2 sm:mt-0">
                   <NodeMainState :status="node.data.value.state" />
@@ -112,7 +116,7 @@ watch(
               </div>
               <div id="allocation" class="px-4 py-2 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-0">
                 <dt class="text-sm leading-6 font-medium text-gray-900 dark:text-gray-100">
-                  Allocation status
+                  {{ t('Allocation status') }}
                 </dt>
                 <dd
                   class="mt-1 text-sm leading-6 text-gray-700 sm:col-span-2 sm:mt-0 dark:text-gray-300"
@@ -128,7 +132,7 @@ watch(
                       >
                     </li>
                     <li>
-                      Memory: {{ getMBHumanUnit(node.data.value.alloc_memory) }} /
+                      {{ t('Memory:') }} {{ getMBHumanUnit(node.data.value.alloc_memory) }} /
                       {{ getMBHumanUnit(node.data.value.real_memory) }}
                       <span class="text-gray-400 italic dark:text-gray-600"
                         >({{
@@ -149,7 +153,7 @@ watch(
               </div>
               <div v-if="jobs" id="jobs" class="px-4 py-2 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-0">
                 <dt class="text-sm leading-6 font-medium text-gray-900 dark:text-gray-100">
-                  Current Jobs
+                  {{ t('Current Jobs') }}
                   <span
                     v-if="jobs.data.value"
                     class="text-slurmweb dark:text-slurmweb-light dark:bg-slurmweb-verydark ml-1 hidden rounded-full bg-indigo-100 px-2.5 py-0.5 text-xs font-medium md:inline-block"
@@ -162,11 +166,11 @@ watch(
                     class="flex items-center gap-x-1 text-gray-400 dark:text-gray-600"
                   >
                     <XCircleIcon class="h-5 w-5" aria-hidden="true" />
-                    Unable to retrieve jobs
+                    {{ t('Unable to retrieve jobs') }}
                   </div>
                   <div v-else-if="!jobs.loaded.value" class="text-gray-400 dark:text-gray-600">
                     <LoadingSpinner :size="4" />
-                    Loading jobs...
+                    {{ t('Loading jobs...') }}
                   </div>
                   <template v-else-if="jobs.data.value">
                     <ul v-if="jobs.data.value.length">
@@ -203,7 +207,7 @@ watch(
               </div>
               <div id="threads" class="px-4 py-2 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-0">
                 <dt class="text-sm leading-6 font-medium text-gray-900 dark:text-gray-100">
-                  Threads/core
+                  {{ t('Threads/core') }}
                 </dt>
                 <dd
                   class="mt-1 text-sm leading-6 text-gray-700 sm:col-span-2 sm:mt-0 dark:text-gray-300"
@@ -213,7 +217,7 @@ watch(
               </div>
               <div id="arch" class="px-4 py-2 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-0">
                 <dt class="text-sm leading-6 font-medium text-gray-900 dark:text-gray-100">
-                  Architecture
+                  {{ t('Architecture') }}
                 </dt>
                 <dd
                   class="mt-1 font-mono text-sm leading-6 text-gray-700 sm:col-span-2 sm:mt-0 dark:text-gray-300"
@@ -223,7 +227,7 @@ watch(
               </div>
               <div id="memory" class="px-4 py-2 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-0">
                 <dt class="text-sm leading-6 font-medium text-gray-900 dark:text-gray-100">
-                  Memory
+                  {{ t('Memory') }}
                 </dt>
                 <dd
                   class="mt-1 text-sm leading-6 text-gray-700 sm:col-span-2 sm:mt-0 dark:text-gray-300"
@@ -249,7 +253,7 @@ watch(
               </div>
               <div id="partitions" class="px-4 py-2 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-0">
                 <dt class="text-sm leading-6 font-medium text-gray-900 dark:text-gray-100">
-                  Partitions
+                  {{ t('Partitions') }}
                 </dt>
                 <dd class="mt-1 text-sm leading-6 sm:col-span-2 sm:mt-0">
                   <span
@@ -262,7 +266,7 @@ watch(
               </div>
               <div id="kernel" class="px-4 py-2 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-0">
                 <dt class="text-sm leading-6 font-medium text-gray-900 dark:text-gray-100">
-                  OS Kernel
+                  {{ t('OS Kernel') }}
                 </dt>
                 <dd
                   class="mt-1 font-mono text-sm leading-6 text-gray-700 sm:col-span-2 sm:mt-0 dark:text-gray-300"
@@ -272,7 +276,7 @@ watch(
               </div>
               <div id="reboot" class="px-4 py-2 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-0">
                 <dt class="text-sm leading-6 font-medium text-gray-900 dark:text-gray-100">
-                  Reboot
+                  {{ t('Reboot') }}
                 </dt>
                 <dd
                   class="mt-1 text-sm leading-6 text-gray-700 sm:col-span-2 sm:mt-0 dark:text-gray-300"
@@ -285,7 +289,7 @@ watch(
               </div>
               <div id="last" class="px-4 py-2 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-0">
                 <dt class="text-sm leading-6 font-medium text-gray-900 dark:text-gray-100">
-                  Last busy
+                  {{ t('Last busy') }}
                 </dt>
                 <dd
                   class="mt-1 text-sm leading-6 text-gray-700 sm:col-span-2 sm:mt-0 dark:text-gray-300"

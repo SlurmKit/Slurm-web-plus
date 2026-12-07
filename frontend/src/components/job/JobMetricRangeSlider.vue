@@ -7,6 +7,7 @@
 -->
 
 <script setup lang="ts">
+import { t } from '@/locales'
 import { computed, ref, watch } from 'vue'
 import {
   formatJobMetricClock,
@@ -126,7 +127,7 @@ const inactiveClasses =
         :class="[!relative ? activeClasses : inactiveClasses, toggleClasses, 'rounded-l-md']"
         @click="relative = false"
       >
-        Absolute
+        {{ t('Absolute') }}
       </button>
       <button
         type="button"
@@ -134,7 +135,7 @@ const inactiveClasses =
         :class="[relative ? activeClasses : inactiveClasses, toggleClasses, '-ml-px rounded-r-md']"
         @click="relative = true"
       >
-        Relative
+        {{ t('Relative') }}
       </button>
     </span>
     <div class="relative mt-10 h-5">
@@ -162,7 +163,7 @@ const inactiveClasses =
       <input
         type="range"
         class="range-thumb"
-        aria-label="Start of time range"
+        :aria-label="t('Start of time range')"
         min="0"
         :max="duration"
         :step="step"
@@ -178,7 +179,7 @@ const inactiveClasses =
       <input
         type="range"
         class="range-thumb"
-        aria-label="End of time range"
+        :aria-label="t('End of time range')"
         min="0"
         :max="duration"
         :step="step"

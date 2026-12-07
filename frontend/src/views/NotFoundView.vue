@@ -7,6 +7,7 @@
 -->
 
 <script setup lang="ts">
+import { t } from '@/locales'
 import { RouterLink } from 'vue-router'
 </script>
 
@@ -18,9 +19,11 @@ import { RouterLink } from 'vue-router'
           <h1 class="text-9xl font-bold text-gray-400 dark:text-gray-600" aria-label="404">404</h1>
         </div>
         <div class="mb-8">
-          <h2 class="mb-4 text-2xl font-semibold text-gray-900 dark:text-white">Page not found</h2>
+          <h2 class="mb-4 text-2xl font-semibold text-gray-900 dark:text-white">
+            {{ t('Page not found') }}
+          </h2>
           <p class="text-sm text-gray-600 dark:text-gray-400">
-            The page you are looking for does not exist or has been moved.
+            {{ t('The page you are looking for does not exist or has been moved.') }}
           </p>
         </div>
         <div>
@@ -28,7 +31,7 @@ import { RouterLink } from 'vue-router'
             :to="{ name: 'clusters' }"
             class="bg-slurmweb hover:bg-slurmweb-dark focus:ring-slurmweb-light dark:bg-slurmweb-dark dark:hover:bg-slurmweb dark:focus:ring-slurmweb-verydark inline-flex items-center rounded-lg px-5 py-2.5 text-sm font-medium text-white focus:ring-4 focus:outline-hidden"
           >
-            Go to clusters
+            {{ t('Go to clusters') }}
           </RouterLink>
         </div>
       </div>

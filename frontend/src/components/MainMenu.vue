@@ -7,6 +7,7 @@
 -->
 
 <script setup lang="ts">
+import { t } from '@/locales'
 import { RouterLink } from 'vue-router'
 import { Dialog, DialogPanel, TransitionChild, TransitionRoot } from '@headlessui/vue'
 import {
@@ -115,7 +116,7 @@ const navigation: Array<{
             >
               <div class="absolute top-0 left-full flex w-16 justify-center pt-5">
                 <button type="button" class="-m-2.5 p-2.5" @click="sidebarOpen = false">
-                  <span class="sr-only">Close sidebar</span>
+                  <span class="sr-only">{{ t('Close sidebar') }}</span>
                   <XMarkIcon class="h-6 w-6 text-white" aria-hidden="true" />
                 </button>
               </div>
@@ -160,7 +161,7 @@ const navigation: Array<{
                             ]"
                             aria-hidden="true"
                           />
-                          {{ item.name }}
+                          {{ t(item.name) }}
                         </RouterLink>
                       </li>
                     </ul>
@@ -174,7 +175,7 @@ const navigation: Array<{
                         class="text-slurmweb-font-disabled h-6 w-6 shrink-0 group-hover:text-white"
                         aria-hidden="true"
                       />
-                      Settings
+                      {{ t('Settings') }}
                     </RouterLink>
                   </li>
                 </ul>
@@ -213,7 +214,7 @@ const navigation: Array<{
                   ]"
                 >
                   <component :is="item.icon" :class="['h-6 w-6 shrink-0']" aria-hidden="true" />
-                  {{ item.name }}
+                  {{ t(item.name) }}
                 </RouterLink>
               </li>
             </ul>
@@ -224,7 +225,7 @@ const navigation: Array<{
               class="text-slurmweb-light hover:bg-slurmweb-dark hover:dark:bg-slurmweb-verydark group -mx-2 flex gap-x-3 rounded-md p-2 text-sm leading-6 font-semibold hover:text-white"
             >
               <Cog6ToothIcon class="h-6 w-6 shrink-0" aria-hidden="true" />
-              Settings
+              {{ t('Settings') }}
             </RouterLink>
           </li>
         </ul>

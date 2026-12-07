@@ -78,7 +78,13 @@ class TestManagementViews(TestAgentBase):
         assert self.client.post(url, json=body).status_code == 403
         with ModifyActionsInPolicy(self.app.policy, "user", add="slurm-api-manage"):
             assert self.client.get(f"{self.url}/management-operations").json == [
-                {"path": path, "method": "DELETE", "summary": "Cancel job"}
+                {
+                    "path": path,
+                    "method": "DELETE",
+                    "summary": "Cancel job",
+                    "parameters": [],
+                    "body": None,
+                }
             ]
             assert self.client.post(url, json=body).status_code == 200
             execute.assert_called_once_with(
@@ -89,3 +95,48 @@ class TestManagementViews(TestAgentBase):
             body["params"]["job_id"] = "42"
             body["method"] = "POST"
             assert self.client.post(url, json=body).status_code == 400
+
+
+def test_openapi_catalog_covers_all_versioned_operations():
+    import json
+    from pathlib import Path
+
+    from slurmweb.management import advanced_request, discover_operations
+
+    fixtures = Path(__file__).resolve().parents[3] / "tests/assets/slurmrestd"
+    for fixture in sorted(fixtures.glob("*/openapi-v3.json")):
+        spec = json.loads(fixture.read_text())
+        expected = {
+            (path, method.upper())
+            for path, item in spec["paths"].items()
+            for method in item
+            if method in {"get", "post", "put", "patch", "delete", "head", "options"}
+        }
+        operations = list(discover_operations(spec, include_fields=True))
+        assert {(item["path"], item["method"]) for item in operations} == expected
+        for operation in operations:
+            params = {
+                field["name"]: "42"
+                for field in operation["parameters"]
+                if field["location"] == "path"
+            }
+            payload = {
+                "path": operation["path"],
+                "method": operation["method"],
+                "params": params,
+            }
+            component, version, endpoint, method, _, _ = advanced_request(payload, spec)
+            assert "{" not in endpoint
+            assert f"/{component}/v{version}/" in operation["path"]
+            assert method == operation["method"]
+
+
+def test_job_priority_adjustments():
+    from slurmweb.management import build_request
+
+    _, _, payload = build_request(
+        "job-update", "42", {"nice": -100, "site_factor": 50}, "test"
+    )
+    assert payload == {"nice": -100, "site_factor": 50}
+    _, _, payload = build_request("job-update", "42", {"priority": 1200}, "test")
+    assert payload == {"priority": {"set": True, "infinite": False, "number": 1200}}

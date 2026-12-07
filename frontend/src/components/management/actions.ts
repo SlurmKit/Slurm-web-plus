@@ -99,7 +99,33 @@ export const actions = {
     operation: 'job-update',
     label: 'Edit job settings',
     permission: 'jobs-manage',
-    fields: jobOptions,
+    fields: [
+      ...jobOptions,
+      {
+        name: 'nice',
+        label: 'Nice adjustment',
+        type: 'number',
+        min: -2147483645,
+        max: 2147483645,
+        advanced: true
+      },
+      {
+        name: 'site_factor',
+        label: 'Site factor',
+        type: 'number',
+        min: -2147483645,
+        max: 2147483645,
+        advanced: true
+      },
+      {
+        name: 'priority',
+        label: 'Fixed priority',
+        type: 'number',
+        min: 0,
+        max: 4294967293,
+        advanced: true
+      }
+    ],
     message: 'Fill in the settings you want to change.'
   },
   jobRequeue: {

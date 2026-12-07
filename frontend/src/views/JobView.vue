@@ -7,6 +7,7 @@
 -->
 
 <script setup lang="ts">
+import { t } from '@/locales'
 import ManagementAction from '@/components/management/ManagementAction.vue'
 import { computed, onMounted, ref, watch } from 'vue'
 import type { Component } from 'vue'
@@ -267,7 +268,7 @@ onMounted(() => {
   <ClusterMainLayout
     menu-entry="jobs"
     :cluster="cluster"
-    :breadcrumb="[{ title: 'Jobs', routeName: 'jobs' }, { title: `Job ${id}` }]"
+    :breadcrumb="[{ title: 'Jobs', routeName: 'jobs' }, { title: t('Job {id}', { id }) }]"
   >
     <!-- Control buttons have the same vertical margins as back button so that they
          are vertically aligned. -->
@@ -298,24 +299,24 @@ onMounted(() => {
       />
     </div>
     <ErrorAlert v-if="unable"
-      >Unable to retrieve job {{ id }} from cluster
+      >{{ t('Unable to retrieve job') }} {{ id }} from cluster
       <span class="font-medium">{{ cluster }}</span></ErrorAlert
     >
     <div v-else-if="!loaded" class="text-gray-400 sm:pl-6 lg:pl-8">
       <LoadingSpinner :size="5" />
-      Loading job {{ id }}
+      {{ t('Loading job') }} {{ id }}
     </div>
     <div v-else-if="job">
       <div class="flex justify-between">
         <div class="px-4 pb-8 sm:px-0">
           <div class="flex items-center gap-4">
             <h3 class="text-base leading-7 font-semibold text-gray-900 dark:text-gray-100">
-              Job {{ id }}
+              {{ t('Job') }} {{ id }}
             </h3>
             <JobRunSelector v-if="runs.length > 1" v-model="selectedRunIndex" :runs="runs" />
           </div>
           <p class="mt-1 max-w-2xl text-sm leading-6 text-gray-500 dark:text-gray-300">
-            All job settings
+            {{ t('All job settings') }}
           </p>
         </div>
         <div class="flex flex-col items-end gap-1">

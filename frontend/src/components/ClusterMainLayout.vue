@@ -7,13 +7,18 @@
 -->
 
 <script setup lang="ts">
+import { t } from '@/locales'
 import { RouterLink } from 'vue-router'
 import { onMounted, ref } from 'vue'
 import type { Ref } from 'vue'
 import { useRuntimeStore } from '@/stores/runtime'
 import { useRuntimeConfiguration } from '@/plugins/runtimeConfiguration'
 import { useAuthStore } from '@/stores/auth'
-import { Bars3Icon, ArrowRightStartOnRectangleIcon, ServerStackIcon } from '@heroicons/vue/24/outline'
+import {
+  Bars3Icon,
+  ArrowRightStartOnRectangleIcon,
+  ServerStackIcon
+} from '@heroicons/vue/24/outline'
 import { ChevronRightIcon } from '@heroicons/vue/20/solid'
 import MainMenu from '@/components/MainMenu.vue'
 import ClustersPopOver from '@/components/ClustersPopOver.vue'
@@ -53,7 +58,7 @@ onMounted(() => {
         class="-m-2.5 p-2.5 text-gray-700 lg:hidden dark:text-gray-300"
         @click="sidebarOpen = true"
       >
-        <span class="sr-only">Open sidebar</span>
+        <span class="sr-only">{{ t('Open sidebar') }}</span>
         <Bars3Icon class="h-6 w-6" aria-hidden="true" />
       </button>
 
@@ -69,9 +74,9 @@ onMounted(() => {
               v-if="breadcrumbPart.routeName"
               :to="{ name: breadcrumbPart.routeName }"
               class="text-black dark:text-gray-200"
-              >{{ breadcrumbPart.title }}</router-link
+              >{{ t(breadcrumbPart.title) }}</router-link
             >
-            <span v-else class="text-black dark:text-gray-200">{{ breadcrumbPart.title }}</span>
+            <span v-else class="text-black dark:text-gray-200">{{ t(breadcrumbPart.title) }}</span>
           </span>
         </div>
         <div class="flex items-center gap-x-4 lg:gap-x-6">
@@ -121,7 +126,7 @@ onMounted(() => {
 
     <main class="py-10">
       <div class="px-4 sm:px-6 lg:px-8">
-        <div v-if="clusterNotFound">Cluster not found</div>
+        <div v-if="clusterNotFound">{{ t('Cluster not found') }}</div>
         <div v-else class="home">
           <slot></slot>
         </div>

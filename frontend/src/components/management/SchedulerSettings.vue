@@ -1,6 +1,7 @@
 <!-- SPDX-License-Identifier: MIT -->
 
 <script setup lang="ts">
+import { t } from '@/locales'
 import { computed, ref, watch } from 'vue'
 import { useGatewayAPI } from '@/composables/GatewayAPI'
 import { useRuntimeStore } from '@/stores/runtime'
@@ -25,7 +26,7 @@ async function refresh() {
   try {
     settings.value = await gateway.schedulerSettings(props.cluster)
   } catch (reason) {
-    error.value = reason instanceof Error ? reason.message : 'Unable to read scheduling settings'
+    error.value = reason instanceof Error ? reason.message : t('Unable to read scheduling settings')
   }
 }
 watch(
@@ -42,14 +43,14 @@ watch(
     v-if="allowed"
     class="rounded-lg border border-gray-200 p-4 text-sm text-gray-800 dark:border-gray-700 dark:text-gray-100"
   >
-    <h2 class="text-base font-semibold">Priority settings</h2>
+    <h2 class="text-base font-semibold">{{ t('Priority settings') }}</h2>
     <dl class="my-3 grid gap-2 sm:grid-cols-2">
       <div
         v-for="(label, key) in labels"
         :key="key"
         class="flex justify-between gap-2 border-b border-gray-200 py-2 sm:pr-3 dark:border-gray-700"
       >
-        <dt>{{ label }}</dt>
+        <dt>{{ t(label) }}</dt>
         <dd class="font-mono">{{ settings[key] ?? '—' }}</dd>
       </div>
     </dl>
