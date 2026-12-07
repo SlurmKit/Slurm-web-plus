@@ -12,6 +12,8 @@
 # Usage:
 #   cd containers
 #   mkdir -p conf keys
+#   Set SLURMWEB_AGENT_IMAGE and SLURMWEB_GATEWAY_IMAGE to the digest-pinned
+#   image references listed in the GitHub Release.
 #   docker compose pull
 #   LOCAL_UID=$(id -u) LOCAL_GID=$(id -g) docker compose up -d
 #
@@ -26,7 +28,7 @@ name: slurm-web
 
 services:
   agent:
-    image: ghcr.io/rackslab/slurm-web-agent:latest
+    image: ${SLURMWEB_AGENT_IMAGE:?Set SLURMWEB_AGENT_IMAGE from the GitHub Release}
     restart: unless-stopped
     user: "${LOCAL_UID:-slurm-web}:${LOCAL_GID:-slurm-web}"
     ports:
@@ -41,7 +43,7 @@ services:
     #   - prometheus
 
   gateway:
-    image: ghcr.io/rackslab/slurm-web-gateway:latest
+    image: ${SLURMWEB_GATEWAY_IMAGE:?Set SLURMWEB_GATEWAY_IMAGE from the GitHub Release}
     restart: unless-stopped
     user: "${LOCAL_UID:-slurm-web}:${LOCAL_GID:-slurm-web}"
     ports:

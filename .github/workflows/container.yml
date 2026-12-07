@@ -4,91 +4,159 @@ on:
   push:
     tags:
       - 'v*'
-  workflow_dispatch: {}
 
 permissions:
-  # Required by actions/checkout to read repository sources.
-  contents: read
-  # Required by docker/build-push-action to publish images to GHCR.
+  contents: write
   packages: write
 
-env:
-  REGISTRY: ghcr.io
-  AGENT_IMAGE: ghcr.io/rackslab/slurm-web-agent
-  GATEWAY_IMAGE: ghcr.io/rackslab/slurm-web-gateway
+concurrency:
+  group: container-release-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
   publish:
-    name: Build and push images
+    name: Build, verify and publish images
     runs-on: ubuntu-latest
+    env:
+      REGISTRY: ghcr.io
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Validate release version
+        shell: bash
+        run: |
+          set -euo pipefail
+          version=$(python3 - <<'PY'
+          import json
+          import tomllib
+          from pathlib import Path
+
+          version = tomllib.loads(Path('pyproject.toml').read_text())['project']['version']
+          frontend = json.loads(Path('frontend/package.json').read_text())
+          lock = json.loads(Path('frontend/package-lock.json').read_text())
+          assert version == frontend['version'] == lock['version'] == lock['packages']['']['version']
+          print(version)
+          PY
+          )
+          [[ "$GITHUB_REF_NAME" =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]
+          test "$GITHUB_REF_NAME" = "v$version"
+          test "$(git cat-file -t "$GITHUB_REF")" = tag
+          revision=$(git rev-parse "$GITHUB_REF^{commit}")
+          test "$revision" = "$(git rev-parse HEAD)"
+          git merge-base --is-ancestor "$revision" "refs/remotes/origin/$DEFAULT_BRANCH"
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            echo "Release $GITHUB_REF_NAME already exists." >&2
+            exit 1
+          fi
+          owner=${GITHUB_REPOSITORY_OWNER,,}
+          {
+            echo "VERSION=$version"
+            echo "REVISION=$revision"
+            echo "AGENT_IMAGE=$REGISTRY/$owner/slurm-web-agent"
+            echo "GATEWAY_IMAGE=$REGISTRY/$owner/slurm-web-gateway"
+          } >> "$GITHUB_ENV"
 
       - name: Log in to GitHub Container Registry
         uses: docker/login-action@v3
         with:
           registry: ${{ env.REGISTRY }}
           username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
+          password: ${{ github.token }}
 
-      # Generate image tags and OCI labels for each image from the git tag that
-      # triggered the workflow:
-      # - full semantic version, for example 7.0.0
-      # - floating minor release tag, for example 7.0
-      # - floating major release tag, for example 7
-      # - moving latest tag for the latest published release
-      # - source git tag preserved as an image tag
-      - name: Extract Docker metadata (agent)
-        id: meta-agent
-        uses: docker/metadata-action@v5
-        with:
-          images: ${{ env.AGENT_IMAGE }}
-          tags: |
-            type=semver,pattern={{version}}
-            type=semver,pattern={{major}}.{{minor}}
-            type=semver,pattern={{major}}
-            type=raw,value=latest
-            type=ref,event=tag
+      - uses: docker/setup-buildx-action@v3
 
-      - name: Extract Docker metadata (gateway)
-        id: meta-gateway
-        uses: docker/metadata-action@v5
-        with:
-          images: ${{ env.GATEWAY_IMAGE }}
-          tags: |
-            type=semver,pattern={{version}}
-            type=semver,pattern={{major}}.{{minor}}
-            type=semver,pattern={{major}}
-            type=raw,value=latest
-            type=ref,event=tag
-
-      - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v3
-
-      # Build the role-specific targets from containers/Dockerfile and push them
-      # to GHCR with the tags and labels generated above. Each image uses a
-      # dedicated GitHub Actions cache scope so agent and gateway layers are
-      # restored and updated independently between release builds.
-      - name: Build and push agent image
+      - name: Build agent
         uses: docker/build-push-action@v6
         with:
           context: .
           file: containers/Dockerfile
           target: agent
-          push: true
-          tags: ${{ steps.meta-agent.outputs.tags }}
-          labels: ${{ steps.meta-agent.outputs.labels }}
+          platforms: linux/amd64
+          load: true
+          tags: ${{ env.AGENT_IMAGE }}:${{ env.VERSION }}
+          labels: |
+            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+            org.opencontainers.image.revision=${{ env.REVISION }}
+            org.opencontainers.image.version=${{ env.VERSION }}
           cache-from: type=gha,scope=slurm-web-agent
           cache-to: type=gha,mode=max,scope=slurm-web-agent
 
-      - name: Build and push gateway image
+      - name: Build gateway
         uses: docker/build-push-action@v6
         with:
           context: .
           file: containers/Dockerfile
           target: gateway
-          push: true
-          tags: ${{ steps.meta-gateway.outputs.tags }}
-          labels: ${{ steps.meta-gateway.outputs.labels }}
+          platforms: linux/amd64
+          load: true
+          tags: ${{ env.GATEWAY_IMAGE }}:${{ env.VERSION }}
+          labels: |
+            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+            org.opencontainers.image.revision=${{ env.REVISION }}
+            org.opencontainers.image.version=${{ env.VERSION }}
           cache-from: type=gha,scope=slurm-web-gateway
           cache-to: type=gha,mode=max,scope=slurm-web-gateway
+
+      - name: Test built images
+        shell: bash
+        run: |
+          set -euo pipefail
+          for image in "$AGENT_IMAGE" "$GATEWAY_IMAGE"; do
+            docker run --rm "$image:$VERSION" slurm-web --version | grep -Fx "slurm-web $VERSION"
+          done
+          docker run --rm --entrypoint /opt/slurm-web-venv/bin/python "$AGENT_IMAGE:$VERSION" \
+            -c 'import slurmweb.apps.agent; import slurmweb.management'
+          docker run --rm --entrypoint /bin/sh "$GATEWAY_IMAGE:$VERSION" \
+            -ec 'test -s /usr/share/slurm-web/frontend/index.html; /opt/slurm-web-venv/bin/python -c "import slurmweb.apps.gateway"'
+
+      - name: Publish and verify image digests
+        shell: bash
+        run: |
+          set -euo pipefail
+          for image in "$AGENT_IMAGE" "$GATEWAY_IMAGE"; do
+            ref="$image:$VERSION"
+            if remote=$(docker buildx imagetools inspect "$ref" --format '{{.Manifest.Digest}}' 2>&1); then
+              digest="$remote"
+            else
+              if ! grep -Eiq 'manifest unknown|no such manifest|not found' <<< "$remote"; then
+                echo "$remote" >&2
+                exit 1
+              fi
+              docker push "$ref"
+              digest=$(docker buildx imagetools inspect "$ref" --format '{{.Manifest.Digest}}')
+            fi
+            [[ "$digest" =~ ^sha256:[a-f0-9]{64}$ ]]
+            pinned="$ref@$digest"
+            docker pull "$pinned"
+            test "$(docker image inspect --format '{{index .Config.Labels "org.opencontainers.image.revision"}}' "$pinned")" = "$REVISION"
+            test "$(docker image inspect --format '{{index .Config.Labels "org.opencontainers.image.version"}}' "$pinned")" = "$VERSION"
+            test "$(docker image inspect --format '{{index .Config.Labels "org.opencontainers.image.source"}}' "$pinned")" = "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
+            printf '%s\n' "$pinned" >> "$RUNNER_TEMP/images.txt"
+          done
+
+      - name: Create GitHub Release
+        shell: bash
+        run: |
+          set -euo pipefail
+          {
+            echo "Source commit: \`$REVISION\`"
+            echo
+            echo "Build and verification: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+            echo
+            echo '## GHCR images (linux/amd64)'
+            echo
+            echo '```text'
+            cat "$RUNNER_TEMP/images.txt"
+            echo '```'
+            echo
+            echo 'Configure the two image references in `containers/compose.yaml` through `SLURMWEB_AGENT_IMAGE` and `SLURMWEB_GATEWAY_IMAGE`.'
+          } > "$RUNNER_TEMP/release.md"
+          gh release create "$GITHUB_REF_NAME" --verify-tag --generate-notes \
+            --title "Slurm-web-plus $GITHUB_REF_NAME" --notes-file "$RUNNER_TEMP/release.md" \
+            "$RUNNER_TEMP/images.txt"
+          cat "$RUNNER_TEMP/release.md" >> "$GITHUB_STEP_SUMMARY"

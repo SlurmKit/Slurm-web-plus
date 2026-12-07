@@ -66,6 +66,18 @@ To install and start using Slurm-web in a few steps, follow the
 Containers and system packages are available for most Linux distributions for
 easy installation and upgrade.
 
+### Slurm-web-plus container releases
+
+Push an annotated `vX.Y.Z` tag from the default branch to build and smoke-test
+both images on GitHub Actions. The version in `pyproject.toml` and the frontend
+package metadata must match the tag. The workflow publishes `X.Y.Z` in the
+repository owner's GHCR namespace and creates a GitHub Release with both image
+references pinned by digest. Existing releases are immutable.
+
+Set `SLURMWEB_AGENT_IMAGE` and `SLURMWEB_GATEWAY_IMAGE` to the references from the
+Release and follow the configuration steps in `containers/compose.yaml`. The
+workflow publishes images for `linux/amd64`.
+
 ## Documentation
 
 The [full documentation](https://docs.rackslab.io/slurm-web/) of Slurm-web is
